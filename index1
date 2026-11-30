@@ -1,0 +1,3254 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Secret Hitler XL — Online Tabletop</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600;700;800&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-void: #090a0d;
+      --bg-table: #101217;
+      --bg-panel: #161920;
+      --bg-card: #1d212b;
+      --bg-elevated: #252a36;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --border-gold: rgba(224, 179, 84, 0.42);
+
+      --text-primary: #f3f1eb;
+      --text-secondary: #a6a39b;
+      --text-muted: #6c6a64;
+
+      --lib-primary: #266c9e;
+      --lib-bright: #52a8e6;
+      --lib-dark: #10283b;
+
+      --fas-primary: #b83227;
+      --fas-bright: #e85346;
+      --fas-dark: #3b0e0a;
+
+      --com-primary: #9e222b;
+      --com-bright: #e03e4a;
+      --com-gold: #e6ba5c;
+      --com-dark: #330a0e;
+
+      --ana-primary: #575261;
+      --ana-bright: #a69db8;
+
+      --cap-primary: #277354;
+      --cap-bright: #45c491;
+
+      --mon-primary: #6a438a;
+      --mon-bright: #a875d4;
+
+      --emer-primary: #b8761f;
+      --emer-bright: #eda442;
+
+      --parchment: #ebe3d0;
+      --ink: #171614;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      min-height: 100%;
+      background-color: var(--bg-void);
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(224, 179, 84, 0.06) 0%, transparent 52%),
+        radial-gradient(circle at 15% 85%, rgba(158, 34, 43, 0.08) 0%, transparent 45%),
+        radial-gradient(circle at 85% 85%, rgba(38, 108, 158, 0.08) 0%, transparent 45%);
+      color: var(--text-primary);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    h1, h2, h3, h4, .display-font {
+      font-family: 'Oswald', sans-serif;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .mono { font-family: 'Courier Prime', monospace; }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: rgba(0,0,0,0.25); }
+    ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.16); border-radius: 99px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.28); }
+
+    /* Top Navigation Bar (Weimar Noir Chrome) */
+    .topbar {
+      height: 58px;
+      background: rgba(12, 14, 19, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .brand-emblem {
+      width: 32px;
+      height: 32px;
+      border-radius: 6px;
+      background: linear-gradient(135deg, var(--fas-primary), #6e1710);
+      border: 1px solid rgba(230, 186, 92, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Oswald', sans-serif;
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--com-gold);
+      box-shadow: 0 2px 10px rgba(184, 50, 39, 0.4);
+      flex-shrink: 0;
+    }
+    .brand-title {
+      font-family: 'Oswald', sans-serif;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .brand-title span { color: var(--com-gold); }
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
+    /* Saved Session Indicator Badge */
+    .save-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 99px;
+      background: rgba(61, 214, 140, 0.12);
+      border: 1px solid rgba(61, 214, 140, 0.35);
+      color: #6ee7b7;
+      transition: opacity 0.25s ease;
+    }
+    .save-badge.hidden { display: none; }
+    @media (max-width: 600px) {
+      .save-badge span.save-label { display: none; }
+      .brand-title { font-size: 17px; }
+    }
+
+    /* Buttons */
+    .btn {
+      background: var(--bg-card);
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+      padding: 8px 14px;
+      border-radius: 7px;
+      font-family: 'Oswald', sans-serif;
+      font-size: 14px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.16s cubic-bezier(0.2, 0.8, 0.2, 1);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      user-select: none;
+    }
+    .btn:hover:not(:disabled) {
+      background: var(--bg-elevated);
+      border-color: rgba(255, 255, 255, 0.32);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+    }
+    .btn:active:not(:disabled) { transform: translateY(0); }
+    .btn:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+      transform: none;
+    }
+    .btn-primary {
+      background: linear-gradient(180deg, #ecc56d 0%, #d4a644 100%);
+      color: #14110b;
+      border-color: #f3d489;
+      font-weight: 700;
+      box-shadow: 0 3px 14px rgba(224, 179, 84, 0.25);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: linear-gradient(180deg, #f5d282 0%, #dfb252 100%);
+      border-color: #fff0c2;
+    }
+    .btn-lib { background: linear-gradient(180deg, #2d7db5, #1e5985); border-color: var(--lib-bright); color: #fff; }
+    .btn-fas { background: linear-gradient(180deg, #c9382c, #96241b); border-color: var(--fas-bright); color: #fff; }
+    .btn-com { background: linear-gradient(180deg, #b52630, #821820); border-color: var(--com-bright); color: #fff; }
+    .btn-danger-ghost {
+      background: rgba(184, 50, 39, 0.14);
+      border-color: rgba(232, 83, 70, 0.45);
+      color: #fca5a5;
+    }
+    .btn-danger-ghost:hover:not(:disabled) {
+      background: rgba(184, 50, 39, 0.28);
+      border-color: var(--fas-bright);
+      color: #fff;
+    }
+    .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 6px; }
+    .btn-lg { padding: 13px 22px; font-size: 17px; border-radius: 8px; }
+
+    /* Lobby View */
+    .lobby-container {
+      max-width: 1160px;
+      margin: 22px auto;
+      padding: 0 16px 48px;
+      display: grid;
+      grid-template-columns: 1.12fr 0.88fr;
+      gap: 20px;
+    }
+    @media (max-width: 880px) {
+      .lobby-container { grid-template-columns: 1fr; margin-top: 14px; }
+    }
+    .panel {
+      background: linear-gradient(180deg, rgba(26, 30, 38, 0.96) 0%, rgba(20, 23, 30, 0.98) 100%);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255,255,255,0.05);
+    }
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+      gap: 8px;
+    }
+    .panel-title {
+      font-size: 18px;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Mode Selector Tabs */
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--bg-void);
+      padding: 5px;
+      border-radius: 9px;
+      border: 1px solid var(--border-subtle);
+      margin-bottom: 16px;
+    }
+    .mode-tab {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-secondary);
+      padding: 10px 6px;
+      border-radius: 7px;
+      font-family: 'Oswald', sans-serif;
+      font-size: 13px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.16s;
+    }
+    .mode-tab:hover { color: var(--text-primary); }
+    .mode-tab.active {
+      background: var(--bg-elevated);
+      border-color: var(--border-gold);
+      color: var(--com-gold);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+    }
+
+    /* P2P Room Box */
+    .p2p-box {
+      background: linear-gradient(135deg, #13161d 0%, #181c26 100%);
+      border: 1px solid var(--border-gold);
+      border-radius: 10px;
+      padding: 15px;
+      margin-bottom: 16px;
+      box-shadow: inset 0 0 24px rgba(224, 179, 84, 0.04);
+    }
+    .p2p-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .input-field {
+      background: var(--bg-void);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      padding: 10px 12px;
+      border-radius: 7px;
+      font-size: 14px;
+      font-family: 'Inter', sans-serif;
+      outline: none;
+      flex: 1;
+      min-width: 120px;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .input-field:focus {
+      border-color: var(--com-gold);
+      box-shadow: 0 0 0 2px rgba(224, 179, 84, 0.18);
+    }
+    .room-code-display {
+      font-family: 'Courier Prime', monospace;
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      color: var(--com-gold);
+      background: var(--bg-void);
+      padding: 6px 14px;
+      border-radius: 7px;
+      border: 1px dashed rgba(224, 179, 84, 0.55);
+      text-shadow: 0 0 12px rgba(224, 179, 84, 0.35);
+    }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 4px 10px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+    }
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #777;
+    }
+    .status-dot.online { background: #3dd68c; box-shadow: 0 0 8px #3dd68c; }
+    .status-dot.connecting { background: var(--com-gold); animation: pulse 1s infinite; }
+    @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+    /* Player Roster */
+    .roster-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+      gap: 8px;
+      max-height: 290px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .roster-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 7px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      transition: border-color 0.15s;
+    }
+    .roster-item:hover { border-color: var(--border-strong); }
+    .roster-tag {
+      font-size: 10px;
+      font-family: 'Oswald', sans-serif;
+      padding: 1px 6px;
+      border-radius: 4px;
+      text-transform: uppercase;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-secondary);
+      margin-left: 4px;
+    }
+    .roster-tag.host { background: rgba(224, 179, 84, 0.22); color: var(--com-gold); border: 1px solid rgba(224, 179, 84, 0.4); }
+    .roster-tag.phone { background: rgba(82, 168, 230, 0.18); color: var(--lib-bright); border: 1px solid rgba(82, 168, 230, 0.35); }
+
+    /* Expansion Toggles */
+    .toggle-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 9px;
+      padding: 11px 13px;
+      margin-bottom: 9px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .toggle-card:hover {
+      border-color: var(--border-strong);
+      background: #212632;
+    }
+    .toggle-info h4 {
+      font-family: 'Oswald', sans-serif;
+      font-size: 15px;
+      letter-spacing: 0.03em;
+      margin-bottom: 3px;
+    }
+    .toggle-info p {
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.42;
+    }
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 44px;
+      height: 24px;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background-color: #0e1014;
+      border: 1px solid var(--border-strong);
+      transition: .2s;
+      border-radius: 24px;
+    }
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 16px;
+      width: 16px;
+      left: 3px;
+      bottom: 3px;
+      background-color: var(--text-secondary);
+      transition: .2s;
+      border-radius: 50%;
+    }
+    input:checked + .slider { background-color: var(--com-primary); border-color: var(--com-bright); }
+    input:checked + .slider:before { transform: translateX(20px); background-color: #fff; }
+
+    /* Composition Preview */
+    .ratio-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-subtle);
+    }
+    .pill-stat {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: var(--bg-void);
+      border: 1px solid var(--border-subtle);
+    }
+
+    /* ========================================================================
+       ACTIVE GAME TABLE LAYOUT
+       ======================================================================== */
+    .game-layout {
+      display: none;
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 14px 14px 96px;
+      grid-template-columns: 1fr 340px;
+      gap: 16px;
+    }
+    .game-layout.active { display: grid; }
+    @media (max-width: 980px) {
+      .game-layout.active { grid-template-columns: 1fr; padding-bottom: 110px; }
+    }
+
+    /* Secret Dossier Strip (Phone Personal Identity) */
+    .dossier-strip {
+      background: linear-gradient(135deg, #1b1f29 0%, #13161e 100%);
+      border: 1px solid var(--border-gold);
+      border-radius: 11px;
+      padding: 11px 14px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+    .dossier-secret {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex: 1;
+      min-width: 210px;
+    }
+    .dossier-secret.blurred .secret-content {
+      filter: blur(9px);
+      user-select: none;
+      opacity: 0.65;
+    }
+    .secret-portrait {
+      width: 50px;
+      height: 60px;
+      border-radius: 7px;
+      overflow: hidden;
+      border: 1.5px solid var(--border-gold);
+      background: #0d0e11;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+    }
+    .dossier-secret.blurred .secret-portrait svg {
+      filter: blur(8px) grayscale(0.8);
+    }
+
+    /* Policy Tracks (Embossed Weimar Tabletop Boards) */
+    .boards-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .policy-board {
+      border-radius: 12px;
+      padding: 13px 15px;
+      position: relative;
+      border: 2px solid;
+      box-shadow:
+        inset 0 1px 0 rgba(255,255,255,0.14),
+        inset 0 0 32px rgba(0,0,0,0.6),
+        0 10px 24px rgba(0,0,0,0.45);
+    }
+    .board-liberal {
+      background: linear-gradient(145deg, #193b57 0%, #0e2233 100%);
+      border-color: #3689c4;
+    }
+    .board-fascist {
+      background: linear-gradient(145deg, #4f1713 0%, #2b0b08 100%);
+      border-color: #cf3b2f;
+    }
+    .board-communist {
+      background: linear-gradient(145deg, #4a1218 0%, #26070b 100%);
+      border-color: var(--com-gold);
+    }
+    .board-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 9px;
+      gap: 8px;
+    }
+    .board-label {
+      font-family: 'Oswald', sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.6);
+    }
+    .board-sub {
+      font-size: 11px;
+      color: rgba(255,255,255,0.78);
+      font-weight: 500;
+    }
+    .slots-row {
+      display: grid;
+      gap: 8px;
+    }
+    .policy-slot {
+      aspect-ratio: 0.72;
+      max-height: 116px;
+      border-radius: 7px;
+      border: 1.5px dashed rgba(255, 255, 255, 0.25);
+      background: rgba(0, 0, 0, 0.36);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 5px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: inset 0 2px 8px rgba(0,0,0,0.5);
+    }
+    .policy-slot.veto-zone {
+      border-color: rgba(232, 83, 70, 0.7);
+      background: rgba(184, 50, 39, 0.14);
+    }
+    .policy-slot .power-hint {
+      font-size: 9px;
+      line-height: 1.15;
+      color: rgba(255, 255, 255, 0.8);
+      text-transform: uppercase;
+      font-family: 'Oswald', sans-serif;
+      letter-spacing: 0.03em;
+    }
+    .policy-slot .power-icon { font-size: 18px; margin-bottom: 3px; opacity: 0.9; }
+
+    /* Enacted Policy Article Card inside Slot */
+    .enacted-article {
+      position: absolute;
+      inset: 0;
+      background: var(--parchment);
+      color: var(--ink);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 4px;
+      border: 3px solid #2b2925;
+      animation: slamCard 0.32s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.55);
+    }
+    @keyframes slamCard {
+      0% { transform: scale(1.55) rotate(-5deg); opacity: 0; }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+    .enacted-article.art-liberal { border-color: var(--lib-primary); background: linear-gradient(180deg, #e7f2fa, #cde2f2); color: #0f293d; }
+    .enacted-article.art-fascist { border-color: var(--fas-primary); background: linear-gradient(180deg, #fae6e4, #f0cbc8); color: #420f0b; }
+    .enacted-article.art-communist { border-color: var(--com-primary); background: linear-gradient(180deg, #fae3e6, #efc5cb); color: #420b10; }
+    .enacted-article.art-anarchist { border-color: #2b2930; background: linear-gradient(180deg, #ece9f0, #d8d4de); color: #19171f; }
+    .enacted-article.art-anti { border-style: double; border-width: 4px; }
+    .enacted-article .art-title {
+      font-family: 'Oswald', sans-serif;
+      font-size: 10px;
+      font-weight: 700;
+      line-height: 1.05;
+      text-transform: uppercase;
+      margin-top: 2px;
+    }
+
+    /* Election Tracker & Deck Counters */
+    .table-metrics {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.35);
+    }
+    .tracker-dots {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .tracker-circle {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 2px solid var(--border-strong);
+      background: var(--bg-void);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      transition: all 0.2s ease;
+    }
+    .tracker-circle.active {
+      background: var(--fas-primary);
+      border-color: var(--fas-bright);
+      color: #fff;
+      transform: scale(1.1);
+      box-shadow: 0 0 12px rgba(232, 83, 70, 0.65);
+    }
+    .deck-pill {
+      background: var(--bg-void);
+      border: 1px solid var(--border-subtle);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+    }
+
+    /* Action Banner */
+    .action-banner {
+      background: linear-gradient(135deg, #222733 0%, #171a22 100%);
+      border: 1.5px solid var(--border-gold);
+      border-radius: 11px;
+      padding: 15px 17px;
+      margin-bottom: 14px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+    }
+    .action-banner h3 {
+      font-size: 18px;
+      color: var(--com-gold);
+      margin-bottom: 4px;
+    }
+    .action-banner p {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-bottom: 10px;
+      line-height: 1.45;
+    }
+
+    /* Player Seats Grid */
+    .seats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 10px;
+    }
+    .seat-card {
+      background: linear-gradient(180deg, #1c2029 0%, #161920 100%);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 10px;
+      position: relative;
+      transition: all 0.16s ease;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    }
+    .seat-card.dead {
+      opacity: 0.44;
+      background: #101114;
+      border-color: rgba(184, 50, 39, 0.3);
+      filter: grayscale(0.7);
+    }
+    .seat-card.president {
+      border-color: var(--com-gold);
+      box-shadow: 0 0 0 1px var(--com-gold), 0 6px 18px rgba(224, 179, 84, 0.18);
+    }
+    .seat-card.chancellor {
+      border-color: var(--lib-bright);
+      box-shadow: 0 0 0 1px var(--lib-bright), 0 6px 18px rgba(82, 168, 230, 0.18);
+    }
+    .seat-card.selectable {
+      cursor: pointer;
+      border-color: #3dd68c;
+      background: linear-gradient(180deg, #1b2e28 0%, #14221e 100%);
+      box-shadow: 0 0 0 1px rgba(61, 214, 140, 0.45), 0 6px 16px rgba(0,0,0,0.4);
+    }
+    .seat-card.selectable:hover {
+      transform: translateY(-2px);
+      background: linear-gradient(180deg, #223b33 0%, #192b26 100%);
+    }
+    .seat-header {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin-bottom: 6px;
+    }
+    .seat-avatar {
+      width: 34px;
+      height: 40px;
+      border-radius: 5px;
+      overflow: hidden;
+      background: #0d0e11;
+      border: 1px solid var(--border-strong);
+      flex-shrink: 0;
+    }
+    .seat-name {
+      font-weight: 700;
+      font-size: 13px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 96px;
+    }
+    .office-badge {
+      font-family: 'Oswald', sans-serif;
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      text-transform: uppercase;
+      font-weight: 700;
+      display: inline-block;
+      margin-top: 3px;
+      letter-spacing: 0.04em;
+    }
+    .badge-pres { background: var(--com-gold); color: #14120e; }
+    .badge-chan { background: var(--lib-bright); color: #081824; }
+    .badge-prev { background: rgba(255, 255, 255, 0.09); color: var(--text-secondary); }
+    .badge-marked { background: var(--fas-primary); color: #fff; }
+    .vote-chip {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      font-family: 'Oswald', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 4px;
+      text-transform: uppercase;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+    }
+    .vote-ja { background: var(--parchment); color: #111; border: 1px solid #111; }
+    .vote-nein { background: #18181b; color: #fff; border: 1px solid #777; }
+
+    /* Right Sidebar Log */
+    .log-panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      max-height: calc(100vh - 86px);
+      position: sticky;
+      top: 72px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+    }
+    @media (max-width: 980px) {
+      .log-panel { position: static; max-height: 320px; }
+    }
+    .log-feed {
+      flex: 1;
+      overflow-y: auto;
+      font-size: 12px;
+      line-height: 1.45;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-right: 4px;
+    }
+    .log-entry {
+      padding: 7px 9px;
+      border-radius: 6px;
+      background: rgba(0, 0, 0, 0.32);
+      border-left: 3px solid var(--border-strong);
+      color: var(--text-secondary);
+    }
+    .log-entry.lib { border-left-color: var(--lib-bright); color: #d5ebfa; }
+    .log-entry.fas { border-left-color: var(--fas-bright); color: #fad7d4; }
+    .log-entry.com { border-left-color: var(--com-gold); color: #faecd0; }
+    .log-entry.sys { border-left-color: #6b7280; }
+
+    /* Modals & Print-and-Play Card Hand */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 7, 10, 0.86);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 120;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: linear-gradient(180deg, #1b1f28 0%, #14171f 100%);
+      border: 1px solid var(--border-gold);
+      border-radius: 13px;
+      max-width: 580px;
+      width: 100%;
+      padding: 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.8);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .hand-cards {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin: 14px 0;
+    }
+    .pnp-card {
+      width: 130px;
+      height: 186px;
+      background: var(--parchment);
+      color: var(--ink);
+      border-radius: 9px;
+      border: 4px solid #24221e;
+      padding: 10px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.16s, box-shadow 0.16s;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55);
+    }
+    .pnp-card:hover {
+      transform: translateY(-6px) scale(1.03);
+      box-shadow: 0 16px 28px rgba(0, 0, 0, 0.7);
+    }
+    .pnp-card.card-liberal { border-color: var(--lib-primary); background: linear-gradient(180deg, #ebf4fb, #d2e6f5); color: #122d42; }
+    .pnp-card.card-fascist { border-color: var(--fas-primary); background: linear-gradient(180deg, #fbe8e6, #f2cecb); color: #47110d; }
+    .pnp-card.card-communist { border-color: var(--com-primary); background: linear-gradient(180deg, #fbe6e9, #f2c9cf); color: #470c11; }
+    .pnp-card.card-anarchist { border-color: #2f2c36; background: linear-gradient(180deg, #efecf2, #dcd7e3); color: #1b1921; }
+    .pnp-card.card-emergency { border-color: var(--emer-primary); background: linear-gradient(180deg, #fbf3e3, #f2dfc0); color: #422909; }
+    .pnp-card .card-head {
+      font-family: 'Oswald', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      text-transform: uppercase;
+      line-height: 1.1;
+    }
+    .pnp-card .card-sub {
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+      padding: 2px 0;
+      width: 100%;
+      font-weight: 700;
+    }
+    .pnp-card .card-desc {
+      font-size: 10px;
+      line-height: 1.25;
+      opacity: 0.88;
+    }
+
+    /* Ballot Buttons (Ja! / Nein) */
+    .ballot-row {
+      display: flex;
+      gap: 14px;
+      justify-content: center;
+      margin: 12px 0 4px;
+    }
+    .ballot-card {
+      width: 144px;
+      height: 98px;
+      border-radius: 9px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Oswald', sans-serif;
+      transition: transform 0.15s, box-shadow 0.15s;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+    }
+    .ballot-card:hover { transform: scale(1.05); }
+    .ballot-ja {
+      background: linear-gradient(180deg, #f3ecdb, #dfd5be);
+      color: #161513;
+      border: 4px double #161513;
+    }
+    .ballot-nein {
+      background: linear-gradient(180deg, #242329, #151418);
+      color: #f4f1ea;
+      border: 4px double #f4f1ea;
+    }
+    .ballot-word { font-size: 36px; font-weight: 700; line-height: 1; }
+    .ballot-sub { font-size: 11px; letter-spacing: 0.15em; margin-top: 4px; }
+
+    /* Mobile Quick Dock */
+    .mobile-dock {
+      display: none;
+    }
+    @media (max-width: 768px) {
+      .mobile-dock.active {
+        display: flex;
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: rgba(14, 16, 22, 0.95);
+        backdrop-filter: blur(12px);
+        border-top: 1px solid var(--border-gold);
+        padding: 10px 14px;
+        z-index: 80;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.65);
+      }
+    }
+
+    /* Rulebook Accordion inside Modal */
+    .rule-section {
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .rule-section h4 { color: var(--com-gold); margin-bottom: 5px; font-size: 15px; }
+    .rule-section p, .rule-section li { font-size: 13px; color: var(--text-secondary); line-height: 1.5; }
+    .rule-section ul { padding-left: 18px; }
+  </style>
+</head>
+<body>
+
+  <!-- TOP NAVIGATION -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-emblem">XL</div>
+      <div class="brand-title">SECRET HITLER <span>EXTRA LARGE</span></div>
+    </div>
+    <div class="topbar-actions">
+      <div class="save-badge hidden" id="saveBadge" title="Session automatically saved to this browser">
+        <span>●</span><span class="save-label">Auto-Saved</span>
+      </div>
+      <button class="btn btn-sm" onclick="downloadStandaloneHTML()" title="Download HTML file to host on GitHub Pages / Netlify">⬇ Save HTML</button>
+      <button class="btn btn-sm" onclick="openModal('rulesModal')">📜 Rules</button>
+      <button class="btn btn-sm btn-danger-ghost" id="clearSaveBtn" onclick="wipeSavedSession()" title="Clear saved session and start fresh">New / Reset</button>
+    </div>
+  </header>
+
+  <!-- LOBBY VIEW -->
+  <main id="lobbyView" class="lobby-container">
+    <!-- Left Column: Room & Players -->
+    <section class="panel">
+      <div class="panel-header">
+        <div class="panel-title">🏛️ Assembly Lobby</div>
+        <span class="status-pill"><span class="status-dot online" id="netDot"></span><span id="netStatusText">Ready</span></span>
+      </div>
+
+      <!-- Play Mode Selector -->
+      <div class="mode-tabs">
+        <button class="mode-tab active" data-mode="p2p" onclick="setPlayMode('p2p')">📱 Phones (P2P)</button>
+        <button class="mode-tab" data-mode="solo" onclick="setPlayMode('solo')">🤖 Solo vs AI</button>
+        <button class="mode-tab" data-mode="pass" onclick="setPlayMode('pass')">🔄 Pass & Play</button>
+      </div>
+
+      <!-- P2P Multi-Phone Controls -->
+      <div id="p2pControls" class="p2p-box">
+        <div id="p2pUnconnected">
+          <div class="p2p-row" style="margin-bottom:10px;">
+            <input type="text" id="nicknameInput" class="input-field" placeholder="Your Nickname (e.g. Alex)" maxlength="16" oninput="persistSession()" />
+            <button class="btn btn-primary" id="hostBtn" onclick="hostP2PRoom()">Host New Room</button>
+          </div>
+          <div class="p2p-row">
+            <input type="text" id="joinCodeInput" class="input-field mono" placeholder="4-LETTER ROOM CODE" maxlength="6" style="text-transform:uppercase;" />
+            <button class="btn" id="joinBtn" onclick="joinP2PRoom()">Join Room</button>
+          </div>
+          <p id="p2pHint" style="font-size:12px; color:var(--text-secondary); margin-top:9px; line-height:1.45;">
+            Host a room on your phone and share the invite link so every friend plays secretly on their own phone. Refreshing your browser automatically restores your room and seat!
+          </p>
+        </div>
+
+        <div id="p2pConnected" style="display:none;">
+          <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
+            <div>
+              <div style="font-size:11px; color:var(--text-secondary); text-transform:uppercase; letter-spacing:0.08em;">Active Room Code</div>
+              <div class="room-code-display" id="activeRoomCode">----</div>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn btn-primary btn-sm" onclick="copyInviteLink()">🔗 Copy Invite Link</button>
+              <button class="btn btn-sm" id="addBotHostBtn" onclick="addBotPlayer()">+ Add Bot</button>
+            </div>
+          </div>
+          <p id="p2pRoleNote" style="font-size:12px; color:var(--text-secondary); margin-top:9px;">
+            Share the link with friends. Once everyone is in the roster below (5–20 players), start the assembly!
+          </p>
+        </div>
+      </div>
+
+      <!-- Local / Solo Player Controls -->
+      <div id="localControls" style="display:none; margin-bottom:14px;">
+        <div class="p2p-row">
+          <input type="text" id="localNameInput" class="input-field" placeholder="Add delegate name..." maxlength="16" />
+          <button class="btn" onclick="addLocalHuman()">+ Add Human</button>
+          <button class="btn" onclick="addBotPlayer()">+ Add AI Bot</button>
+        </div>
+      </div>
+
+      <!-- Roster List -->
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <span style="font-size:13px; font-weight:600;">Delegates (<span id="playerCountLabel">0</span> / 20)</span>
+        <button class="btn btn-sm" id="fillBotsBtn" onclick="fillToRecommended()">Fill to 8 Players</button>
+      </div>
+      <div class="roster-list" id="rosterList"></div>
+
+      <!-- Deck & Role Ratio Summary -->
+      <div class="ratio-bar" id="ratioPreview"></div>
+
+      <div style="margin-top:16px; display:flex; justify-content:flex-end;">
+        <button class="btn btn-primary btn-lg" id="startGameBtn" onclick="hostStartGame()" style="width:100%;">Start Secret Hitler XL</button>
+      </div>
+    </section>
+
+    <!-- Right Column: XL Expansion Modules -->
+    <section class="panel">
+      <div class="panel-header">
+        <div class="panel-title">⚙️ XL Expansion Rules</div>
+      </div>
+
+      <div class="toggle-card">
+        <div class="toggle-info">
+          <h4 style="color:var(--com-gold);">☭ The Communist Party (6–20 Players)</h4>
+          <p>Adds a 3rd faction with their own policy track, <strong>Bugging</strong>, <strong>Radicalisation</strong>, <strong>Five-Year Plan</strong>, <strong>Congress</strong>, and <strong>Confession</strong> powers. Wins by filling their track or assassinating Hitler.</p>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="optCommunists" checked onchange="syncLobbyConfig()" />
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="toggle-card" id="fastComRow">
+        <div class="toggle-info">
+          <h4>⚡ Fast 3-Slot Communist & Liberal Tracks</h4>
+          <p>Shortens both Liberal & Communist tracks to 3 slots (Confession & Radicalisation) with a 10F / 4L / 6C deck so games stay brisk.</p>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="optFastTracks" onchange="syncLobbyConfig()" />
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="toggle-card">
+        <div class="toggle-info">
+          <h4 style="color:var(--cap-bright);">💲 The Capitalist Role</h4>
+          <p>Replaces 1 Liberal (requires Communists). Wins if <strong>neither</strong> Communists nor Anarchists win. Immune to Radicalisation; if assassinated, shuffles +1 Communist policy into the deck.</p>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="optCapitalist" checked onchange="syncLobbyConfig()" />
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="toggle-card">
+        <div class="toggle-info">
+          <h4 style="color:var(--ana-bright);">Ⓐ The Anarchist Role & Policies</h4>
+          <p>With Communists: replaces 1 Communist & 2 policies; wins if Communists win with 2 Anarchist policies on track (blocks powers). Without Communists: adds 3 wild policies that trigger top-deck chaos.</p>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="optAnarchist" checked onchange="syncLobbyConfig()" />
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="toggle-card">
+        <div class="toggle-info">
+          <h4 style="color:var(--mon-bright);">👑 The Monarchist Role</h4>
+          <p>Replaces 1 Fascist. Wins if Fascists win AND Hitler never becomes Chancellor after 3 Fascist policies are enacted. Loses if Hitler is executed.</p>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="optMonarchist" onchange="syncLobbyConfig()" />
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="toggle-card">
+        <div class="toggle-info">
+          <h4 style="color:var(--fas-bright);">🛡️ Anti-Policies (Game Extender)</h4>
+          <p>Replaces 1 Communist & 1 Fascist policy with <strong>Anti-Fascist</strong> and <strong>Anti-Communist</strong> articles that remove an enemy policy from their tracker when enacted.</p>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="optAntiPolicies" onchange="syncLobbyConfig()" />
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="toggle-card">
+        <div class="toggle-info">
+          <h4 style="color:var(--emer-bright);">⚖️ Emergency Powers (Article 48 & Enabling Act)</h4>
+          <p>Recommended for 11+ players. Shuffles executive decrees into the deck granting <em>Propaganda</em>, <em>Policy Peek</em>, <em>Impeachment</em>, <em>Marked for Execution</em>, <em>Execution</em>, <em>Pardon</em>, or <em>Vote of No Confidence</em>.</p>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="optEmergency" onchange="syncLobbyConfig()" />
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="toggle-card">
+        <div class="toggle-info">
+          <h4>🏛️ 6-Slot Liberal Track (Liberal Handicap)</h4>
+          <p>Extends the Liberal policy track from 5 to 6 slots to balance large tables where Liberals have an advantage.</p>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="optLibSix" onchange="syncLobbyConfig()" />
+          <span class="slider"></span>
+        </label>
+      </div>
+    </section>
+  </main>
+
+  <!-- ACTIVE GAME TABLE -->
+  <div id="gameView" class="game-layout">
+    <div class="table-main">
+      <!-- Personal Secret Identity Strip (Private to Each Phone) -->
+      <div class="dossier-strip">
+        <div class="dossier-secret blurred" id="secretDossier">
+          <div class="secret-portrait" id="myPortraitBox"></div>
+          <div class="secret-content">
+            <div style="font-size:11px; color:var(--text-secondary); text-transform:uppercase; letter-spacing:0.08em;">
+              Your Secret Dossier (<span id="myNameLabel">You</span>)
+            </div>
+            <div style="font-family:'Oswald',sans-serif; font-size:19px; font-weight:700; color:var(--com-gold);" id="myRoleLabel">HIDDEN</div>
+            <div style="font-size:12px; color:var(--text-secondary);" id="myAlliesLabel">Tap Reveal to inspect</div>
+          </div>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+          <button class="btn btn-sm btn-primary" id="toggleSecretBtn" onclick="toggleSecretDossier()">👁️ Reveal Role</button>
+          <select id="passSeatSelect" class="input-field" style="display:none; padding:6px 8px; font-size:12px;" onchange="switchPassSeat(this.value)"></select>
+          <button class="btn btn-sm" onclick="returnToLobbyPreserveRoom()" title="Return to Lobby Setup">← Lobby</button>
+        </div>
+      </div>
+
+      <!-- Policy Boards -->
+      <div class="boards-stack">
+        <!-- Liberal Board -->
+        <div class="policy-board board-liberal">
+          <div class="board-header">
+            <div class="board-label" style="color:#a8daff;">🕊️ LIBERAL POLICIES</div>
+            <span class="board-sub" id="libWinHint">Enact 5 to Win</span>
+          </div>
+          <div class="slots-row" id="liberalSlots"></div>
+        </div>
+
+        <!-- Fascist Board -->
+        <div class="policy-board board-fascist">
+          <div class="board-header">
+            <div class="board-label" style="color:#ffaba3;">💀 FASCIST POLICIES</div>
+            <span class="board-sub">Enact 6 or Elect Hitler after 3</span>
+          </div>
+          <div class="slots-row" id="fascistSlots" style="grid-template-columns:repeat(6,1fr);"></div>
+        </div>
+
+        <!-- Communist Board (Conditional) -->
+        <div class="policy-board board-communist" id="communistBoard" style="display:none;">
+          <div class="board-header">
+            <div class="board-label" style="color:var(--com-gold);">☭ COMMUNIST POLICIES</div>
+            <span class="board-sub" id="comWinHint">Enact 5 or Assassinate Hitler</span>
+          </div>
+          <div class="slots-row" id="communistSlots"></div>
+        </div>
+      </div>
+
+      <!-- Election Tracker & Deck Stats -->
+      <div class="table-metrics">
+        <div class="tracker-dots">
+          <span style="font-family:'Oswald',sans-serif; font-size:13px; color:var(--text-secondary); margin-right:4px;">ELECTION TRACKER:</span>
+          <div class="tracker-circle" id="et0">0</div>
+          <div class="tracker-circle" id="et1">1</div>
+          <div class="tracker-circle" id="et2">2</div>
+          <div class="tracker-circle" id="et3" title="Chaos: Top policy enacted">!</div>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;" class="mono">
+          <span class="deck-pill">DRAW: <strong id="drawCount">0</strong></span>
+          <span class="deck-pill">DISCARD: <strong id="discardCount">0</strong></span>
+          <span id="vetoBadge" style="display:none; color:var(--fas-bright); font-weight:700; font-size:12px;">[VETO UNLOCKED]</span>
+        </div>
+      </div>
+
+      <!-- Current Phase Action Banner -->
+      <div class="action-banner" id="actionBanner">
+        <h3 id="phaseTitle">Waiting for Assembly...</h3>
+        <p id="phaseDesc">Preparing table state.</p>
+        <div id="phaseControls"></div>
+      </div>
+
+      <!-- Player Seats -->
+      <div class="seats-grid" id="seatsGrid"></div>
+    </div>
+
+    <!-- Right Sidebar: Assembly Transcript -->
+    <aside class="log-panel">
+      <div class="panel-header" style="margin-bottom:8px; padding-bottom:8px;">
+        <div class="panel-title" style="font-size:15px;">📰 Assembly Record</div>
+      </div>
+      <div class="log-feed" id="logFeed"></div>
+    </aside>
+  </div>
+
+  <!-- Mobile Bottom Quick Dock -->
+  <div class="mobile-dock" id="mobileDock">
+    <button class="btn btn-sm btn-primary" onclick="toggleSecretDossier()">👁️ Secret Role</button>
+    <span style="font-size:11px; color:var(--text-secondary);" id="mobileDockStatus">Room Active</span>
+    <button class="btn btn-sm" onclick="document.querySelector('.log-panel').scrollIntoView({behavior:'smooth'})">📰 Log</button>
+  </div>
+
+  <!-- INTERACTION MODAL -->
+  <div class="modal-backdrop" id="actionModal">
+    <div class="modal-box" id="actionModalBody"></div>
+  </div>
+
+  <!-- XL RULES MODAL -->
+  <div class="modal-backdrop" id="rulesModal">
+    <div class="modal-box" style="max-width:680px;">
+      <div class="panel-header">
+        <div class="panel-title">📜 Secret Hitler XL — Official Expansion Rules</div>
+        <button class="btn btn-sm" onclick="closeModal('rulesModal')">✕</button>
+      </div>
+      <div class="rule-section">
+        <h4>1. The Communists (6–20 Players)</h4>
+        <ul>
+          <li><strong>Knowledge at Start:</strong> With fewer than 11 players, Communists do <em>not</em> know who each other are. With 11+ players, Communists know all fellow Communists at the start.</li>
+          <li><strong>Win Conditions:</strong> Communists win if their policy tracker is filled OR if Hitler is assassinated (Liberals and Communists share victory on Hitler's assassination).</li>
+          <li><strong>Powers:</strong> <em>Bugging</em> (Communists inspect 1 player's party card), <em>Radicalisation</em> (converts 1 player into a Communist; Hitler and Capitalist are immune), <em>Five-Year Plan</em> (shuffles 2 Communist + 1 Liberal policies into deck), <em>Congress</em> (newly radicalised Communists learn original Communists), <em>Confession</em> (President publicly reveals their party membership).</li>
+        </ul>
+      </div>
+      <div class="rule-section">
+        <h4>2. New Special Roles</h4>
+        <ul>
+          <li><strong>Capitalist (Liberal team):</strong> Wins if neither Communists nor Anarchists win. Immune to Radicalisation. If assassinated, 1 additional Communist policy is shuffled into the deck.</li>
+          <li><strong>Anarchist:</strong> With Communists, replaces 1 Communist & 2 policies; wins if Communists win with 2 Anarchist policies on the Communist track (Anarchist policies trigger no power) or if Hitler dies. Without Communists, adds 3 Anarchist policies that trigger top-deck chaos when enacted and wins if chaos enacts an Anarchist policy.</li>
+          <li><strong>Monarchist (Fascist team):</strong> Wins if Fascists win AND Hitler never becomes Chancellor after 3 Fascist policies are enacted. Loses if Hitler is assassinated.</li>
+        </ul>
+      </div>
+      <div class="rule-section">
+        <h4>3. Anti-Policies & Emergency Powers</h4>
+        <ul>
+          <li><strong>Anti-Communist / Anti-Fascist Policies:</strong> Placed on the opposite party's tracker, triggers their power, and removes 1 enemy policy from the enemy tracker.</li>
+          <li><strong>Article 48 (President) & Enabling Act (Chancellor):</strong> Grants immediate executive decrees: <em>Propaganda</em> (peek & optionally discard top card), <em>Policy Peek</em> (top 3 cards), <em>Impeachment</em> (force partner to show party card to a chosen player), <em>Marked for Execution</em> (executes target once 3 Fascist policies are out), <em>Execution</em>, <em>Presidential Pardon</em>, or <em>Vote of No Confidence</em> (Chancellor enacts the card the President discarded).</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+<script>
+/* ============================================================================
+   SVG ARTWORK LIBRARY (Print & Play Inspired Portraits & Policy Icons)
+   ============================================================================ */
+function getPortraitSVG(role) {
+  const svgs = {
+    Liberal: `<svg viewBox="0 0 100 120" width="100%" height="100%">
+      <rect width="100" height="120" fill="#234f73"/>
+      <circle cx="50" cy="48" r="24" fill="#d9cfc1"/>
+      <path d="M26 42 Q22 65 32 72 Q36 52 38 44 Z" fill="#5c4d3c"/>
+      <path d="M74 42 Q78 65 68 72 Q64 52 62 44 Z" fill="#5c4d3c"/>
+      <circle cx="42" cy="46" r="5" fill="none" stroke="#1a1917" stroke-width="2"/>
+      <circle cx="58" cy="46" r="5" fill="none" stroke="#1a1917" stroke-width="2"/>
+      <line x1="47" y1="46" x2="53" y2="46" stroke="#1a1917" stroke-width="2"/>
+      <ellipse cx="50" cy="56" rx="6" ry="4" fill="#2b2623"/>
+      <path d="M54 58 L72 68 L76 63 L79 67 L72 74 L52 60 Z" fill="#4a2e1b"/>
+      <path d="M20 120 Q25 82 50 82 Q75 82 80 120 Z" fill="#3a6b94"/>
+    </svg>`,
+    Fascist: `<svg viewBox="0 0 100 120" width="100%" height="100%">
+      <rect width="100" height="120" fill="#6b1d17"/>
+      <path d="M28 32 L72 32 L66 20 L34 20 Z" fill="#222428"/>
+      <rect x="26" y="31" width="48" height="5" fill="#b83227"/>
+      <path d="M30 36 L70 36 L65 74 L35 74 Z" fill="#64785a"/>
+      <circle cx="41" cy="48" r="4" fill="#f2d16b"/>
+      <circle cx="59" cy="48" r="4" fill="#f2d16b"/>
+      <path d="M36 62 L44 59 L50 63 L56 59 L64 62" fill="none" stroke="#1b2417" stroke-width="2.5"/>
+      <path d="M18 120 L30 80 L70 80 L82 120 Z" fill="#292c33"/>
+    </svg>`,
+    Hitler: `<svg viewBox="0 0 100 120" width="100%" height="100%">
+      <rect width="100" height="120" fill="#470f0b"/>
+      <path d="M24 30 L76 30 L68 16 L32 16 Z" fill="#18191c"/>
+      <circle cx="50" cy="23" r="3" fill="#e0b354"/>
+      <path d="M30 34 L70 34 L66 75 L34 75 Z" fill="#526349"/>
+      <circle cx="40" cy="47" r="4" fill="#fff"/>
+      <circle cx="40" cy="47" r="2" fill="#111"/>
+      <circle cx="60" cy="47" r="4" fill="#fff"/>
+      <circle cx="60" cy="47" r="2" fill="#111"/>
+      <rect x="44" y="58" width="12" height="6" fill="#18191c"/>
+      <path d="M18 120 L28 80 L72 80 L82 120 Z" fill="#1d1f24"/>
+    </svg>`,
+    Communist: `<svg viewBox="0 0 100 120" width="100%" height="100%">
+      <rect width="100" height="120" fill="#70181e"/>
+      <circle cx="31" cy="34" r="9" fill="#593c28"/>
+      <circle cx="69" cy="34" r="9" fill="#593c28"/>
+      <ellipse cx="50" cy="54" rx="25" ry="24" fill="#6e4b32"/>
+      <path d="M32 28 Q50 18 68 28 L66 36 L34 36 Z" fill="#26282c"/>
+      <polygon points="50,23 52,28 57,28 53,31 54,35 50,32 46,35 47,31 43,28 48,28" fill="#e0b354"/>
+      <circle cx="41" cy="49" r="3" fill="#141210"/>
+      <circle cx="59" cy="49" r="3" fill="#141210"/>
+      <ellipse cx="50" cy="60" rx="10" ry="8" fill="#a88263"/>
+      <ellipse cx="50" cy="57" rx="4" ry="3" fill="#1a1715"/>
+      <path d="M16 120 L28 80 L72 80 L84 120 Z" fill="#232529"/>
+    </svg>`,
+    Capitalist: `<svg viewBox="0 0 100 120" width="100%" height="100%">
+      <rect width="100" height="120" fill="#1e5740"/>
+      <rect x="34" y="8" width="32" height="24" fill="#16171a"/>
+      <rect x="24" y="30" width="52" height="5" fill="#16171a"/>
+      <circle cx="50" cy="55" r="22" fill="#e3a8b2"/>
+      <circle cx="41" cy="50" r="3" fill="#111"/>
+      <circle cx="59" cy="50" r="6" fill="none" stroke="#e0b354" stroke-width="2"/>
+      <ellipse cx="50" cy="61" rx="8" ry="6" fill="#c98591"/>
+      <circle cx="47" cy="61" r="1.5" fill="#4a262c"/>
+      <circle cx="53" cy="61" r="1.5" fill="#4a262c"/>
+      <path d="M18 120 L30 82 L70 82 L82 120 Z" fill="#1b1d21"/>
+    </svg>`,
+    Anarchist: `<svg viewBox="0 0 100 120" width="100%" height="100%">
+      <rect width="100" height="120" fill="#3a3642"/>
+      <polygon points="28,44 33,20 45,38" fill="#18181c"/>
+      <polygon points="72,44 67,20 55,38" fill="#18181c"/>
+      <circle cx="50" cy="54" r="22" fill="#18181c"/>
+      <ellipse cx="41" cy="50" rx="4" ry="3" fill="#e0b354"/>
+      <ellipse cx="59" cy="50" rx="4" ry="3" fill="#e0b354"/>
+      <polygon points="48,58 52,58 50,61" fill="#d9828b"/>
+      <path d="M22 120 L32 80 L68 80 L78 120 Z" fill="#e7dec8"/>
+    </svg>`,
+    Monarchist: `<svg viewBox="0 0 100 120" width="100%" height="100%">
+      <rect width="100" height="120" fill="#4c3063"/>
+      <polygon points="50,6 46,22 54,22" fill="#e0b354"/>
+      <path d="M30 34 Q50 18 70 34 Z" fill="#25272c"/>
+      <circle cx="50" cy="54" r="21" fill="#6e5a4f"/>
+      <polygon points="44,54 56,54 50,66" fill="#e0b354"/>
+      <circle cx="41" cy="47" r="3" fill="#fff"/>
+      <circle cx="59" cy="47" r="3" fill="#fff"/>
+      <path d="M18 120 L30 80 L70 80 L82 120 Z" fill="#2c3545"/>
+    </svg>`,
+    Unknown: `<svg viewBox="0 0 100 120" width="100%" height="100%">
+      <rect width="100" height="120" fill="#1b1f29"/>
+      <circle cx="50" cy="45" r="18" fill="#323846"/>
+      <path d="M22 115 Q26 76 50 76 Q74 76 78 115 Z" fill="#2a2f3b"/>
+      <text x="50" y="53" text-anchor="middle" fill="#8b92a5" font-family="Oswald, sans-serif" font-size="24" font-weight="bold">?</text>
+    </svg>`
+  };
+  return svgs[role] || svgs.Unknown;
+}
+
+function getCardIconSVG(type) {
+  if (type === 'Liberal') return `<svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor"><path d="M21 5c-2.5 1-5 1.2-7.5.5C11.5 3.5 8.5 3 6 4.5c2 1 3 2.5 3 4.5-2.5 0-4.5 1-6 3 2.5.5 4.5.2 6.5-.8-.5 2-2 3.5-4 4.5 3.5.5 6.5-.5 8.5-3 1.5 1.5 3.5 2.3 5.5 2.3-1-1.8-1.2-3.5-.5-5.2 1.2-1.2 2-2.8 2-4.8z"/></svg>`;
+  if (type === 'Fascist' || type === 'AntiCommunist') return `<svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a8 8 0 0 0-8 8c0 3.1 1.8 5.8 4.4 7.1V20a1 1 0 0 0 1 1h5.2a1 1 0 0 0 1-1v-2.9A8 8 0 0 0 20 10a8 8 0 0 0-8-8zm-2.5 10a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/></svg>`;
+  if (type === 'Communist' || type === 'AntiFascist') return `<svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor"><path d="M14.5 4.5c2.5 1.8 3.5 5.2 2.2 8l2.8 2.8-1.8 1.8-2.8-2.8c-2.6 1.2-5.7.5-7.6-1.6l1.8-1.8c1.3 1.4 3.4 1.8 5.1.9l-4.5-4.5-2.2 2.2-2.1-2.1 4.4-4.4 2.1 2.1-1.3 1.3 4.3 4.3c.7-1.9.1-4.1-1.6-5.4l1-1.2z"/></svg>`;
+  if (type === 'Anarchist') return `<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M6 19L12 4l6 15M5 14h14"/></svg>`;
+  return `<svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3zm1 14h-2v-2h2v2zm0-4h-2V7h2v5z"/></svg>`;
+}
+
+/* ============================================================================
+   XL PARTY RATIOS & TRACKER DEFINITIONS (From Secret Hitler XL Rules.pdf)
+   ============================================================================ */
+const XL_RATIOS = {
+  5:  { lib: 3, fas: 1, com: 0 },
+  6:  { lib: 3, fas: 1, com: 1 },
+  7:  { lib: 4, fas: 1, com: 1 },
+  8:  { lib: 4, fas: 2, com: 1 },
+  9:  { lib: 4, fas: 2, com: 2 },
+  10: { lib: 5, fas: 2, com: 2 },
+  11: { lib: 5, fas: 3, com: 2 },
+  12: { lib: 6, fas: 3, com: 2 },
+  13: { lib: 6, fas: 3, com: 3 },
+  14: { lib: 7, fas: 3, com: 3 },
+  15: { lib: 7, fas: 4, com: 3 },
+  16: { lib: 7, fas: 4, com: 4 },
+  17: { lib: 8, fas: 4, com: 4 },
+  18: { lib: 8, fas: 5, com: 4 },
+  19: { lib: 9, fas: 5, com: 4 },
+  20: { lib: 9, fas: 5, com: 5 }
+};
+
+const POLICY_META = {
+  Liberal:       { label: 'Liberal Article',       cls: 'Liberal',   css: 'card-liberal',   slotCss: 'art-liberal',   desc: 'Advances Liberal peace & democracy.' },
+  Fascist:       { label: 'Fascist Article',       cls: 'Fascist',   css: 'card-fascist',   slotCss: 'art-fascist',   desc: 'Advances Fascist authoritarian control.' },
+  Communist:     { label: 'Communist Article',     cls: 'Communist', css: 'card-communist', slotCss: 'art-communist', desc: 'Advances the Communist revolution.' },
+  Anarchist:     { label: 'Anarchist Article',     cls: 'Anarchist', css: 'card-anarchist', slotCss: 'art-anarchist', desc: 'Grassroots disruption: blocks power or triggers chaos.' },
+  AntiFascist:   { label: 'Anti-Fascist Article',  cls: 'Communist', css: 'card-communist', slotCss: 'art-communist art-anti', desc: 'Placed on Communist track; removes 1 Fascist policy.' },
+  AntiCommunist: { label: 'Anti-Communist Article',cls: 'Fascist',   css: 'card-fascist',   slotCss: 'art-fascist art-anti',   desc: 'Placed on Fascist track; removes 1 Communist policy.' },
+  Article48:     { label: 'Article 48 Decree',     cls: 'Emergency', css: 'card-emergency', slotCss: '', desc: 'Emergency Power: President executes an Article 48 directive.' },
+  EnablingAct:   { label: 'Enabling Act Decree',   cls: 'Emergency', css: 'card-emergency', slotCss: '', desc: 'Emergency Power: Chancellor executes an Enabling Act directive.' }
+};
+
+/* ============================================================================
+   PERSISTENCE ENGINE (localStorage Auto-Save & Seamless Page Refresh Recovery)
+   ============================================================================ */
+const STORAGE_KEY = 'shxl_session_v2';
+
+function getOrCreatePersistentClientId() {
+  try {
+    let cid = localStorage.getItem('shxl_client_id');
+    if (!cid) {
+      cid = 'p_' + Math.random().toString(36).slice(2, 10);
+      localStorage.setItem('shxl_client_id', cid);
+    }
+    return cid;
+  } catch (e) {
+    return 'p_' + Math.random().toString(36).slice(2, 10);
+  }
+}
+
+let playMode = 'p2p'; // 'p2p' | 'solo' | 'pass'
+let myClientId = getOrCreatePersistentClientId();
+let mySeatId = myClientId;
+let isRoomHost = true;
+let roomCode = '';
+let peer = null;
+let hostConn = null;
+let guestConns = {}; // peerId -> DataConnection
+let bcChannel = null; // Same-browser multi-tab fallback bridge
+let activePassSeatId = null;
+let secretRevealed = false;
+
+let lobbyPlayers = [];
+let gameState = null; // Authoritative on host; null on remote guests
+let viewState = null; // Sanitized view snapshot for rendering
+
+function persistSession() {
+  try {
+    const nickname = (document.getElementById('nicknameInput')?.value || '').trim();
+    const payload = {
+      savedAt: Date.now(),
+      playMode,
+      isRoomHost,
+      roomCode,
+      nickname,
+      activePassSeatId,
+      options: getLobbyOptions(),
+      lobbyPlayers,
+      gameState: isRoomHost ? gameState : null,
+      viewState: !isRoomHost ? viewState : null
+    };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+    const badge = document.getElementById('saveBadge');
+    if (badge) badge.classList.remove('hidden');
+  } catch (e) {
+    // Ignore storage quota errors in restricted frames
+  }
+}
+
+function wipeSavedSession() {
+  try {
+    localStorage.removeItem(STORAGE_KEY);
+  } catch (e) {}
+  if (peer) { try { peer.destroy(); } catch (e) {} peer = null; }
+  if (bcChannel) { try { bcChannel.close(); } catch (e) {} bcChannel = null; }
+  guestConns = {};
+  hostConn = null;
+  gameState = null;
+  viewState = null;
+  roomCode = '';
+  isRoomHost = true;
+  secretRevealed = false;
+
+  document.getElementById('saveBadge').classList.add('hidden');
+  document.getElementById('p2pUnconnected').style.display = 'block';
+  document.getElementById('p2pConnected').style.display = 'none';
+  document.getElementById('addBotHostBtn').style.display = 'inline-flex';
+  document.getElementById('fillBotsBtn').style.display = 'inline-flex';
+  document.getElementById('startGameBtn').style.display = 'inline-flex';
+  document.getElementById('gameView').classList.remove('active');
+  document.getElementById('mobileDock').classList.remove('active');
+  document.getElementById('lobbyView').style.display = 'grid';
+
+  setPlayMode('p2p');
+  setNetStatus('online', 'Fresh Session');
+}
+
+function restoreSavedSession() {
+  let raw = null;
+  try {
+    raw = localStorage.getItem(STORAGE_KEY);
+  } catch (e) {}
+  if (!raw) return false;
+
+  try {
+    const data = JSON.parse(raw);
+    if (!data || !data.playMode) return false;
+
+    playMode = data.playMode;
+    isRoomHost = data.isRoomHost !== false;
+    roomCode = data.roomCode || '';
+    activePassSeatId = data.activePassSeatId || null;
+    lobbyPlayers = Array.isArray(data.lobbyPlayers) ? data.lobbyPlayers : [];
+    gameState = data.gameState || null;
+    viewState = data.viewState || null;
+
+    if (data.nickname) {
+      document.getElementById('nicknameInput').value = data.nickname;
+    }
+    if (data.options) {
+      applyLobbyOptionsFromHost(data.options, true);
+    }
+
+    // Update mode tabs & visibility
+    document.querySelectorAll('.mode-tab').forEach(t => t.classList.toggle('active', t.dataset.mode === playMode));
+    document.getElementById('p2pControls').style.display = playMode === 'p2p' ? 'block' : 'none';
+    document.getElementById('localControls').style.display = playMode === 'p2p' ? 'none' : 'block';
+    document.getElementById('saveBadge').classList.remove('hidden');
+
+    // If P2P room was active, re-establish PeerJS & BroadcastChannel seamlessly
+    if (playMode === 'p2p' && roomCode) {
+      document.getElementById('p2pUnconnected').style.display = 'none';
+      document.getElementById('p2pConnected').style.display = 'block';
+      document.getElementById('activeRoomCode').textContent = roomCode;
+
+      if (isRoomHost) {
+        reopenHostRoomAfterRefresh(roomCode);
+      } else {
+        document.getElementById('addBotHostBtn').style.display = 'none';
+        document.getElementById('fillBotsBtn').style.display = 'none';
+        document.getElementById('startGameBtn').style.display = 'none';
+        document.getElementById('p2pRoleNote').textContent = 'Reconnected to room ' + roomCode + '. Syncing with Host...';
+        reconnectGuestAfterRefresh(roomCode, data.nickname || 'Delegate');
+      }
+    }
+
+    renderLobby();
+
+    // If an active game was saved, jump straight back onto the table!
+    if (isRoomHost && gameState) {
+      broadcastSanitizedStates();
+      scheduleBotTick();
+      return true;
+    } else if (!isRoomHost && viewState) {
+      receiveSanitizedSnapshot(viewState, true);
+      return true;
+    }
+
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+/* ============================================================================
+   LOBBY & MULTI-DEVICE TRANSPORT (PeerJS WebRTC + BroadcastChannel)
+   ============================================================================ */
+function getLobbyOptions() {
+  const comOn = document.getElementById('optCommunists').checked;
+  return {
+    communists: comOn,
+    fastTracks: comOn && document.getElementById('optFastTracks').checked,
+    capitalist: comOn && document.getElementById('optCapitalist').checked,
+    anarchist: document.getElementById('optAnarchist').checked,
+    monarchist: document.getElementById('optMonarchist').checked,
+    antiPolicies: comOn && document.getElementById('optAntiPolicies').checked,
+    emergency: document.getElementById('optEmergency').checked,
+    libSix: document.getElementById('optLibSix').checked
+  };
+}
+
+function setNetStatus(state, text) {
+  const dot = document.getElementById('netDot');
+  dot.className = 'status-dot ' + (state || '');
+  document.getElementById('netStatusText').textContent = text;
+  const dockStatus = document.getElementById('mobileDockStatus');
+  if (dockStatus) dockStatus.textContent = roomCode ? `Room ${roomCode}` : text;
+}
+
+function setPlayMode(mode) {
+  playMode = mode;
+  document.querySelectorAll('.mode-tab').forEach(t => t.classList.toggle('active', t.dataset.mode === mode));
+  document.getElementById('p2pControls').style.display = mode === 'p2p' ? 'block' : 'none';
+  document.getElementById('localControls').style.display = mode === 'p2p' ? 'none' : 'block';
+
+  if (mode === 'solo') {
+    isRoomHost = true;
+    roomCode = '';
+    lobbyPlayers = [{ id: myClientId, name: 'You', isBot: false, isHost: true }];
+    fillToRecommended(8);
+  } else if (mode === 'pass') {
+    isRoomHost = true;
+    roomCode = '';
+    lobbyPlayers = [
+      { id: 'h1', name: 'Player 1', isBot: false, isHost: true },
+      { id: 'h2', name: 'Player 2', isBot: false, isHost: false },
+      { id: 'h3', name: 'Player 3', isBot: false, isHost: false },
+      { id: 'h4', name: 'Player 4', isBot: false, isHost: false },
+      { id: 'h5', name: 'Player 5', isBot: false, isHost: false },
+      { id: 'h6', name: 'Player 6', isBot: false, isHost: false }
+    ];
+    renderLobby();
+    persistSession();
+  } else {
+    isRoomHost = true;
+    if (!roomCode) {
+      lobbyPlayers = [];
+      document.getElementById('p2pUnconnected').style.display = 'block';
+      document.getElementById('p2pConnected').style.display = 'none';
+    }
+    renderLobby();
+    persistSession();
+  }
+}
+
+/* Multi-CDN PeerJS Loader */
+function loadPeerJS() {
+  if (window.Peer) return Promise.resolve(window.Peer);
+  const cdns = [
+    'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js',
+    'https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js',
+    'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js'
+  ];
+  return new Promise((resolve, reject) => {
+    let idx = 0;
+    function tryNext() {
+      if (idx >= cdns.length) return reject(new Error('PeerJS CDN unavailable'));
+      const s = document.createElement('script');
+      s.src = cdns[idx++];
+      s.async = true;
+      s.onload = () => window.Peer ? resolve(window.Peer) : tryNext();
+      s.onerror = () => tryNext();
+      document.head.appendChild(s);
+    }
+    tryNext();
+  });
+}
+
+function generateRoomCode() {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let out = '';
+  for (let i = 0; i < 4; i++) out += chars[Math.floor(Math.random() * chars.length)];
+  return out;
+}
+
+function setupBroadcastBridge(code) {
+  if (bcChannel) { try { bcChannel.close(); } catch(e){} }
+  if (!('BroadcastChannel' in window)) return;
+  bcChannel = new BroadcastChannel('shxl_room_' + code);
+  bcChannel.onmessage = (ev) => {
+    const msg = ev.data;
+    if (!msg) return;
+    if (isRoomHost) {
+      if (msg.type === 'JOIN_REQ') {
+        handleGuestJoin(msg.clientId, msg.name, null);
+      } else if (msg.type === 'CLIENT_ACTION') {
+        processClientAction(msg.clientId, msg.action);
+      }
+    } else {
+      if (msg.type === 'LOBBY_SYNC') {
+        lobbyPlayers = msg.players;
+        applyLobbyOptionsFromHost(msg.options);
+        renderLobby();
+        persistSession();
+      } else if (msg.type === 'GAME_SNAPSHOT' && msg.targetId === myClientId) {
+        receiveSanitizedSnapshot(msg.state);
+      } else if (msg.type === 'PRIVATE_INTEL' && msg.targetId === myClientId) {
+        showIntelModal(msg.title, msg.subtitle, msg.lines);
+      }
+    }
+  };
+}
+
+async function reopenHostRoomAfterRefresh(code) {
+  setNetStatus('connecting', 'Restoring Room ' + code + '...');
+  setupBroadcastBridge(code);
+  try {
+    const PeerClass = await loadPeerJS();
+    if (peer) { try { peer.destroy(); } catch(e){} }
+    peer = new PeerClass('shxl-' + code.toLowerCase(), {
+      config: { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }] }
+    });
+    peer.on('open', () => setNetStatus('online', 'Restored Room: ' + code));
+    peer.on('connection', (conn) => attachHostConnectionHandlers(conn));
+    peer.on('error', () => setNetStatus('online', 'Room Active (Local Bridge)'));
+  } catch (e) {
+    setNetStatus('online', 'Room Restored (Local Bridge)');
+  }
+}
+
+async function reconnectGuestAfterRefresh(code, nick) {
+  setNetStatus('connecting', 'Rejoining ' + code + '...');
+  setupBroadcastBridge(code);
+  if (bcChannel) bcChannel.postMessage({ type: 'JOIN_REQ', clientId: myClientId, name: nick });
+  try {
+    const PeerClass = await loadPeerJS();
+    if (peer) { try { peer.destroy(); } catch(e){} }
+    peer = new PeerClass({
+      config: { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }] }
+    });
+    peer.on('open', () => {
+      hostConn = peer.connect('shxl-' + code.toLowerCase(), { reliable: true });
+      hostConn.on('open', () => {
+        setNetStatus('online', 'Reconnected: ' + code);
+        hostConn.send({ type: 'JOIN_REQ', clientId: myClientId, name: nick });
+      });
+      hostConn.on('data', (data) => handleGuestIncomingData(data));
+    });
+    peer.on('error', () => setNetStatus('online', 'Offline / Cached View'));
+  } catch (e) {
+    setNetStatus('online', 'Cached Session Restored');
+  }
+}
+
+function attachHostConnectionHandlers(conn) {
+  conn.on('data', (data) => {
+    if (!data) return;
+    if (data.type === 'JOIN_REQ') {
+      guestConns[data.clientId] = conn;
+      handleGuestJoin(data.clientId, data.name, conn);
+    } else if (data.type === 'CLIENT_ACTION') {
+      processClientAction(data.clientId, data.action);
+    }
+  });
+  conn.on('close', () => {
+    for (const [cid, c] of Object.entries(guestConns)) {
+      if (c === conn) delete guestConns[cid];
+    }
+  });
+}
+
+function handleGuestIncomingData(data) {
+  if (!data) return;
+  if (data.type === 'LOBBY_SYNC') {
+    lobbyPlayers = data.players;
+    applyLobbyOptionsFromHost(data.options);
+    renderLobby();
+    persistSession();
+  } else if (data.type === 'GAME_SNAPSHOT') {
+    receiveSanitizedSnapshot(data.state);
+  } else if (data.type === 'PRIVATE_INTEL') {
+    showIntelModal(data.title, data.subtitle, data.lines);
+  }
+}
+
+async function hostP2PRoom() {
+  const hostBtn = document.getElementById('hostBtn');
+  const nick = (document.getElementById('nicknameInput').value || '').trim() || 'Host';
+  hostBtn.disabled = true;
+  hostBtn.textContent = 'Starting...';
+  setNetStatus('connecting', 'Initializing Room...');
+
+  isRoomHost = true;
+  roomCode = generateRoomCode();
+  mySeatId = myClientId;
+  lobbyPlayers = [{ id: myClientId, name: nick, isBot: false, isHost: true, isPhone: true }];
+
+  document.getElementById('p2pUnconnected').style.display = 'none';
+  document.getElementById('p2pConnected').style.display = 'block';
+  document.getElementById('activeRoomCode').textContent = roomCode;
+  setupBroadcastBridge(roomCode);
+  renderLobby();
+  persistSession();
+
+  try {
+    const PeerClass = await loadPeerJS();
+    if (peer) { try { peer.destroy(); } catch(e){} }
+    peer = new PeerClass('shxl-' + roomCode.toLowerCase(), {
+      config: { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }] }
+    });
+
+    const timeout = setTimeout(() => {
+      if (document.getElementById('netStatusText').textContent === 'Initializing Room...') {
+        setNetStatus('online', 'Room Active (Local Bridge)');
+      }
+    }, 4500);
+
+    peer.on('open', () => {
+      clearTimeout(timeout);
+      setNetStatus('online', 'Room Live: ' + roomCode);
+    });
+
+    peer.on('connection', (conn) => attachHostConnectionHandlers(conn));
+
+    peer.on('error', (err) => {
+      clearTimeout(timeout);
+      setNetStatus('online', 'Local Bridge (' + (err.type || 'P2P restricted') + ')');
+    });
+  } catch (e) {
+    setNetStatus('online', 'Local Tab Bridge Ready');
+  } finally {
+    hostBtn.disabled = false;
+    hostBtn.textContent = 'Host New Room';
+  }
+}
+
+async function joinP2PRoom() {
+  const joinBtn = document.getElementById('joinBtn');
+  const code = (document.getElementById('joinCodeInput').value || '').trim().toUpperCase();
+  const nick = (document.getElementById('nicknameInput').value || '').trim() || ('Player ' + Math.floor(10 + Math.random() * 89));
+
+  if (code.length < 4) {
+    alert('Please enter the 4-character Room Code from the Host phone.');
+    return;
+  }
+
+  joinBtn.disabled = true;
+  joinBtn.textContent = 'Joining...';
+  setNetStatus('connecting', 'Connecting to ' + code + '...');
+  isRoomHost = false;
+  roomCode = code;
+  mySeatId = myClientId;
+
+  setupBroadcastBridge(roomCode);
+  if (bcChannel) {
+    bcChannel.postMessage({ type: 'JOIN_REQ', clientId: myClientId, name: nick });
+  }
+
+  let connected = false;
+  const finishJoinUI = () => {
+    if (connected) return;
+    connected = true;
+    document.getElementById('p2pUnconnected').style.display = 'none';
+    document.getElementById('p2pConnected').style.display = 'block';
+    document.getElementById('activeRoomCode').textContent = roomCode;
+    document.getElementById('addBotHostBtn').style.display = 'none';
+    document.getElementById('fillBotsBtn').style.display = 'none';
+    document.getElementById('startGameBtn').style.display = 'none';
+    document.getElementById('p2pRoleNote').textContent = 'Connected to Host! Waiting for Host to configure rules and start the game...';
+    setNetStatus('online', 'Connected to ' + roomCode);
+    joinBtn.disabled = false;
+    joinBtn.textContent = 'Join Room';
+    persistSession();
+  };
+
+  setTimeout(() => {
+    if (lobbyPlayers.some(p => p.id === myClientId)) finishJoinUI();
+  }, 500);
+
+  try {
+    const PeerClass = await loadPeerJS();
+    if (peer) { try { peer.destroy(); } catch(e){} }
+    peer = new PeerClass({
+      config: { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }] }
+    });
+
+    const failTimer = setTimeout(() => {
+      if (!connected) {
+        joinBtn.disabled = false;
+        joinBtn.textContent = 'Join Room';
+        setNetStatus('', 'Connection timed out');
+        alert('Could not reach Room ' + roomCode + '. Verify the code and ensure both phones have internet access.');
+      }
+    }, 8000);
+
+    peer.on('open', () => {
+      hostConn = peer.connect('shxl-' + roomCode.toLowerCase(), { reliable: true });
+      hostConn.on('open', () => {
+        clearTimeout(failTimer);
+        hostConn.send({ type: 'JOIN_REQ', clientId: myClientId, name: nick });
+        finishJoinUI();
+      });
+      hostConn.on('data', (data) => {
+        finishJoinUI();
+        handleGuestIncomingData(data);
+      });
+    });
+
+    peer.on('error', (err) => {
+      clearTimeout(failTimer);
+      if (!connected) {
+        joinBtn.disabled = false;
+        joinBtn.textContent = 'Join Room';
+        setNetStatus('', 'Room not found');
+        alert('Room ' + roomCode + ' not found (' + err.type + ').');
+      }
+    });
+  } catch (e) {
+    joinBtn.disabled = false;
+    joinBtn.textContent = 'Join Room';
+  }
+}
+
+function handleGuestJoin(clientId, name, conn) {
+  if (!isRoomHost) return;
+  if (lobbyPlayers.length >= 20) return;
+  const existing = lobbyPlayers.find(p => p.id === clientId);
+  if (existing) {
+    existing.name = name;
+  } else {
+    lobbyPlayers.push({ id: clientId, name, isBot: false, isHost: false, isPhone: true });
+  }
+  syncLobbyConfig();
+  renderLobby();
+  if (gameState) {
+    const gp = gameState.players.find(p => p.id === clientId);
+    if (gp) gp.name = name;
+    broadcastSanitizedStates();
+  }
+}
+
+function syncLobbyConfig() {
+  const opts = getLobbyOptions();
+  document.getElementById('fastComRow').style.opacity = opts.communists ? '1' : '0.45';
+  renderRatioPreview();
+  persistSession();
+  if (!isRoomHost) return;
+
+  const payload = { type: 'LOBBY_SYNC', players: lobbyPlayers, options: opts };
+  Object.values(guestConns).forEach(c => { if (c.open) c.send(payload); });
+  if (bcChannel) bcChannel.postMessage(payload);
+}
+
+function applyLobbyOptionsFromHost(opts, skipRender = false) {
+  if (!opts) return;
+  document.getElementById('optCommunists').checked = !!opts.communists;
+  document.getElementById('optFastTracks').checked = !!opts.fastTracks;
+  document.getElementById('optCapitalist').checked = !!opts.capitalist;
+  document.getElementById('optAnarchist').checked = !!opts.anarchist;
+  document.getElementById('optMonarchist').checked = !!opts.monarchist;
+  document.getElementById('optAntiPolicies').checked = !!opts.antiPolicies;
+  document.getElementById('optEmergency').checked = !!opts.emergency;
+  document.getElementById('optLibSix').checked = !!opts.libSix;
+  document.getElementById('fastComRow').style.opacity = opts.communists ? '1' : '0.45';
+  if (!skipRender) renderRatioPreview();
+}
+
+function copyInviteLink() {
+  const base = window.location.href.split('?')[0];
+  const url = base + '?room=' + roomCode;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(url).then(() => alert('Invite link copied:\n' + url));
+  } else {
+    prompt('Share this link with your friends:', url);
+  }
+}
+
+function downloadStandaloneHTML() {
+  const html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+  const blob = new Blob([html], { type: 'text/html' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'index.html';
+  a.click();
+}
+
+/* ============================================================================
+   LOBBY PLAYER MANAGEMENT & RATIO CALCULATOR
+   ============================================================================ */
+const BOT_NAMES = ['Otto', 'Klara', 'Viktor', 'Elena', 'Heinrich', 'Sofia', 'Mikhail', 'Greta', 'Lukas', 'Nadia', 'Franz', 'Anya', 'Bruno', 'Katrin', 'Dmitri', 'Hannah', 'Ernst', 'Vera', 'Anton'];
+
+function addLocalHuman() {
+  if (lobbyPlayers.length >= 20) return;
+  const inp = document.getElementById('localNameInput');
+  const name = (inp.value || '').trim() || ('Player ' + (lobbyPlayers.length + 1));
+  inp.value = '';
+  lobbyPlayers.push({ id: 'h_' + Date.now() + Math.random().toString(36).slice(2,5), name, isBot: false, isHost: lobbyPlayers.length === 0 });
+  renderLobby();
+  persistSession();
+}
+
+function addBotPlayer() {
+  if (!isRoomHost || lobbyPlayers.length >= 20) return;
+  const used = new Set(lobbyPlayers.map(p => p.name));
+  const name = BOT_NAMES.find(n => !used.has(n)) || ('Bot ' + (lobbyPlayers.length + 1));
+  lobbyPlayers.push({ id: 'bot_' + Math.random().toString(36).slice(2,8), name, isBot: true, isHost: false });
+  syncLobbyConfig();
+  renderLobby();
+}
+
+function fillToRecommended(target = 8) {
+  if (!isRoomHost) return;
+  while (lobbyPlayers.length < target) {
+    const used = new Set(lobbyPlayers.map(p => p.name));
+    const name = BOT_NAMES.find(n => !used.has(n)) || ('Bot ' + (lobbyPlayers.length + 1));
+    lobbyPlayers.push({ id: 'bot_' + Math.random().toString(36).slice(2,8), name, isBot: true, isHost: false });
+  }
+  syncLobbyConfig();
+  renderLobby();
+}
+
+function removeLobbyPlayer(id) {
+  if (!isRoomHost) return;
+  lobbyPlayers = lobbyPlayers.filter(p => p.id !== id);
+  syncLobbyConfig();
+  renderLobby();
+}
+
+function renderLobby() {
+  const list = document.getElementById('rosterList');
+  document.getElementById('playerCountLabel').textContent = lobbyPlayers.length;
+  list.innerHTML = lobbyPlayers.map((p, idx) => `
+    <div class="roster-item">
+      <div style="min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+        <strong>${idx + 1}. ${escapeHtml(p.name)}</strong>
+        ${p.isHost ? '<span class="roster-tag host">Host</span>' : ''}
+        ${p.isBot ? '<span class="roster-tag">Bot</span>' : '<span class="roster-tag phone">Phone</span>'}
+      </div>
+      ${(isRoomHost && !p.isHost) ? `<button class="btn btn-sm" style="padding:2px 7px;" onclick="removeLobbyPlayer('${p.id}')">✕</button>` : ''}
+    </div>
+  `).join('');
+
+  const startBtn = document.getElementById('startGameBtn');
+  startBtn.disabled = lobbyPlayers.length < 5 || lobbyPlayers.length > 20;
+  renderRatioPreview();
+}
+
+function renderRatioPreview() {
+  const n = Math.max(5, Math.min(20, lobbyPlayers.length || 8));
+  const opts = getLobbyOptions();
+  const base = XL_RATIOS[n];
+  let lib = base.lib;
+  let fas = base.fas;
+  let com = opts.communists ? (base.com || 1) : 0;
+  let cap = 0, ana = 0, mon = 0;
+
+  if (opts.capitalist && com > 0 && lib > 1) { lib--; cap = 1; }
+  if (opts.anarchist) {
+    if (com > 1) { com--; ana = 1; }
+    else if (com === 0 && lib > 1) { lib--; ana = 1; }
+  }
+  if (opts.monarchist && fas > 1) { fas--; mon = 1; }
+
+  const pills = [
+    `<span class="pill-stat" style="color:var(--lib-bright);">Liberals: ${lib}</span>`,
+    `<span class="pill-stat" style="color:var(--fas-bright);">Fascists: ${fas} + Hitler</span>`
+  ];
+  if (com > 0) pills.push(`<span class="pill-stat" style="color:var(--com-gold);">Communists: ${com}</span>`);
+  if (cap > 0) pills.push(`<span class="pill-stat" style="color:var(--cap-bright);">Capitalist: 1</span>`);
+  if (ana > 0) pills.push(`<span class="pill-stat" style="color:var(--ana-bright);">Anarchist: 1</span>`);
+  if (mon > 0) pills.push(`<span class="pill-stat" style="color:var(--mon-bright);">Monarchist: 1</span>`);
+
+  document.getElementById('ratioPreview').innerHTML = pills.join('');
+}
+
+/* ============================================================================
+   GAME ENGINE: SETUP & DECK CONSTRUCTION (Secret Hitler XL Rules)
+   ============================================================================ */
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function hostStartGame() {
+  if (!isRoomHost) return;
+  const n = lobbyPlayers.length;
+  if (n < 5 || n > 20) {
+    alert('Secret Hitler XL requires 5 to 20 players.');
+    return;
+  }
+  const opts = getLobbyOptions();
+  const base = XL_RATIOS[n];
+
+  let libCount = base.lib;
+  let fasCount = base.fas;
+  let comCount = opts.communists ? (base.com || 1) : 0;
+  let hasCap = false, hasAna = false, hasMon = false;
+
+  if (opts.capitalist && comCount > 0 && libCount > 1) { libCount--; hasCap = true; }
+  if (opts.anarchist) {
+    if (comCount > 1) { comCount--; hasAna = true; }
+    else if (comCount === 0 && libCount > 1) { libCount--; hasAna = true; }
+  }
+  if (opts.monarchist && fasCount > 1) { fasCount--; hasMon = true; }
+
+  const rolePool = [];
+  for (let i = 0; i < libCount; i++) rolePool.push({ role: 'Liberal', party: 'Liberal' });
+  for (let i = 0; i < fasCount; i++) rolePool.push({ role: 'Fascist', party: 'Fascist' });
+  rolePool.push({ role: 'Hitler', party: 'Fascist' });
+  for (let i = 0; i < comCount; i++) rolePool.push({ role: 'Communist', party: 'Communist', origCom: true });
+  if (hasCap) rolePool.push({ role: 'Capitalist', party: 'Liberal' });
+  if (hasAna) rolePool.push({ role: 'Anarchist', party: opts.communists ? 'Communist' : 'Liberal' });
+  if (hasMon) rolePool.push({ role: 'Monarchist', party: 'Fascist' });
+
+  const assigned = shuffle(rolePool);
+  const players = lobbyPlayers.map((lp, idx) => ({
+    id: lp.id,
+    name: lp.name,
+    isBot: lp.isBot,
+    alive: true,
+    role: assigned[idx].role,
+    party: assigned[idx].party,
+    origCom: !!assigned[idx].origCom,
+    markedForExecution: false,
+    vote: null
+  }));
+
+  let deck = [];
+  if (opts.communists) {
+    if (opts.fastTracks) {
+      deck.push(...Array(10).fill('Fascist'), ...Array(4).fill('Liberal'), ...Array(6).fill('Communist'));
+    } else if (n === 8) {
+      deck.push(...Array(9).fill('Fascist'), ...Array(6).fill('Liberal'), ...Array(8).fill('Communist'));
+    } else {
+      deck.push(...Array(10).fill('Fascist'), ...Array(5).fill('Liberal'), ...Array(8).fill('Communist'));
+    }
+    if (opts.anarchist && hasAna) {
+      let replaced = 0;
+      deck = deck.map(c => (c === 'Communist' && replaced < 2) ? (replaced++, 'Anarchist') : c);
+    }
+    if (opts.antiPolicies) {
+      const idxC = deck.indexOf('Communist');
+      if (idxC !== -1) deck[idxC] = 'AntiFascist';
+      const idxF = deck.indexOf('Fascist');
+      if (idxF !== -1) deck[idxF] = 'AntiCommunist';
+    }
+  } else {
+    deck.push(...Array(11).fill('Fascist'), ...Array(6).fill('Liberal'));
+    if (opts.anarchist && hasAna) {
+      deck.push('Anarchist', 'Anarchist', 'Anarchist');
+    }
+  }
+
+  if (opts.emergency) {
+    let epCount = 0;
+    if (opts.communists) {
+      epCount = Math.max(0, (n - 13) * 2);
+      if (epCount === 0 && n >= 10) epCount = 2;
+    } else {
+      epCount = Math.max(0, n - 10);
+      if (epCount === 0 && n >= 8) epCount = 2;
+    }
+    epCount = Math.min(6, epCount);
+    for (let i = 0; i < epCount; i++) {
+      deck.push(i % 2 === 0 ? 'Article48' : 'EnablingAct');
+    }
+  }
+
+  const libMax = (opts.communists && opts.fastTracks) ? 3 : (opts.libSix ? 6 : 5);
+  let comSlots = [];
+  if (opts.communists) {
+    if (opts.fastTracks) comSlots = ['Confession', 'Radicalisation', 'Win'];
+    else if (n <= 8) comSlots = ['Bugging', 'Radicalisation', 'FiveYearPlan', 'Congress', 'Win'];
+    else if (n <= 10) comSlots = ['Bugging', 'Radicalisation', 'FiveYearPlan', 'Congress', 'Confession', 'Win'];
+    else comSlots = ['None', 'Radicalisation', 'FiveYearPlan', 'Radicalisation', 'Confession', 'Win'];
+  }
+
+  let fasSlots = [];
+  if (n <= 6) fasSlots = ['None', 'None', 'PolicyPeek', 'Execution', 'ExecutionVeto', 'Win'];
+  else if (n <= 8) fasSlots = ['None', 'Investigate', 'SpecialElection', 'Execution', 'ExecutionVeto', 'Win'];
+  else fasSlots = ['Investigate', 'Investigate', 'SpecialElection', 'Execution', 'ExecutionVeto', 'Win'];
+
+  gameState = {
+    options: opts,
+    players,
+    deck: shuffle(deck),
+    discard: [],
+    liberalTrack: [],
+    liberalMax: libMax,
+    fascistTrack: [],
+    fascistSlots: fasSlots,
+    communistTrack: [],
+    communistSlots: comSlots,
+    electionTracker: 0,
+    presidentIdx: Math.floor(Math.random() * players.length),
+    specialNextPresIdx: null,
+    chancellorIdx: null,
+    prevPresId: null,
+    prevChanId: null,
+    phase: 'NOMINATE',
+    legHand: [],
+    lastPresDiscarded: null,
+    pendingPower: null,
+    vetoRequested: false,
+    winner: null,
+    winReason: '',
+    logs: [{ cls: 'sys', text: `Assembly convened with ${n} delegates. ${opts.communists ? (n >= 11 ? 'Communists recognize each other.' : 'Communists begin isolated (<11 players).') : ''}` }]
+  };
+
+  if (playMode === 'pass') {
+    const firstHuman = players.find(p => !p.isBot) || players[0];
+    activePassSeatId = firstHuman.id;
+  } else if (playMode === 'solo') {
+    mySeatId = myClientId;
+  }
+
+  secretRevealed = false;
+  document.getElementById('secretDossier').classList.add('blurred');
+  document.getElementById('toggleSecretBtn').textContent = '👁️ Reveal Role';
+
+  broadcastSanitizedStates();
+  scheduleBotTick();
+}
+
+/* ============================================================================
+   SANITIZED PER-PLAYER SNAPSHOTS (Strict Information Hiding Across Phones)
+   ============================================================================ */
+function buildSanitizedSnapshotFor(viewerId) {
+  const gs = gameState;
+  const me = gs.players.find(p => p.id === viewerId) || gs.players[0];
+  const n = gs.players.length;
+  const isOver = gs.phase === 'GAME_OVER';
+
+  const knownRoles = {};
+  if (me) {
+    knownRoles[me.id] = { role: me.role, party: me.party };
+    if (me.role === 'Fascist' || me.role === 'Monarchist') {
+      gs.players.forEach(p => {
+        if (p.role === 'Fascist' || p.role === 'Monarchist' || p.role === 'Hitler') {
+          knownRoles[p.id] = { role: p.role, party: p.party };
+        }
+      });
+    } else if (me.role === 'Hitler' && n <= 6) {
+      gs.players.forEach(p => {
+        if (p.role === 'Fascist' || p.role === 'Monarchist') {
+          knownRoles[p.id] = { role: p.role, party: p.party };
+        }
+      });
+    } else if (me.role === 'Communist' && n >= 11) {
+      gs.players.forEach(p => {
+        if (p.role === 'Communist') {
+          knownRoles[p.id] = { role: p.role, party: p.party };
+        }
+      });
+    }
+  }
+
+  const pres = gs.players[gs.presidentIdx];
+  const chan = gs.chancellorIdx !== null ? gs.players[gs.chancellorIdx] : null;
+  const revealVotes = gs.phase !== 'VOTE';
+
+  return {
+    viewerId: me ? me.id : null,
+    options: gs.options,
+    players: gs.players.map(p => ({
+      id: p.id,
+      name: p.name,
+      isBot: p.isBot,
+      alive: p.alive,
+      markedForExecution: p.markedForExecution,
+      vote: revealVotes ? p.vote : (p.vote ? 'CAST' : null),
+      revealedRole: isOver ? p.role : (knownRoles[p.id]?.role || null),
+      revealedParty: isOver ? p.party : (knownRoles[p.id]?.party || null)
+    })),
+    drawCount: gs.deck.length,
+    discardCount: gs.discard.length,
+    liberalTrack: gs.liberalTrack,
+    liberalMax: gs.liberalMax,
+    fascistTrack: gs.fascistTrack,
+    fascistSlots: gs.fascistSlots,
+    communistTrack: gs.communistTrack,
+    communistSlots: gs.communistSlots,
+    electionTracker: gs.electionTracker,
+    presidentIdx: gs.presidentIdx,
+    chancellorIdx: gs.chancellorIdx,
+    prevPresId: gs.prevPresId,
+    prevChanId: gs.prevChanId,
+    phase: gs.phase,
+    legHand: (gs.phase === 'LEG_PRES' && pres && pres.id === viewerId) ||
+             (gs.phase === 'LEG_CHAN' && chan && chan.id === viewerId) ? gs.legHand : [],
+    pendingPower: gs.pendingPower,
+    vetoRequested: gs.vetoRequested,
+    winner: gs.winner,
+    winReason: gs.winReason,
+    logs: gs.logs.slice(-45)
+  };
+}
+
+function broadcastSanitizedStates() {
+  if (!isRoomHost || !gameState) return;
+  if (playMode === 'p2p') {
+    const hostSnap = buildSanitizedSnapshotFor(myClientId);
+    receiveSanitizedSnapshot(hostSnap);
+
+    gameState.players.forEach(p => {
+      if (p.id === myClientId || p.isBot) return;
+      const snap = buildSanitizedSnapshotFor(p.id);
+      const conn = guestConns[p.id];
+      if (conn && conn.open) conn.send({ type: 'GAME_SNAPSHOT', state: snap });
+      if (bcChannel) bcChannel.postMessage({ type: 'GAME_SNAPSHOT', targetId: p.id, state: snap });
+    });
+  } else if (playMode === 'solo') {
+    receiveSanitizedSnapshot(buildSanitizedSnapshotFor(myClientId));
+  } else if (playMode === 'pass') {
+    receiveSanitizedSnapshot(buildSanitizedSnapshotFor(activePassSeatId));
+  }
+  persistSession();
+}
+
+function dispatchAction(action) {
+  if (isRoomHost) {
+    const actorId = playMode === 'pass' ? activePassSeatId : myClientId;
+    processClientAction(actorId, action);
+  } else {
+    const msg = { type: 'CLIENT_ACTION', clientId: myClientId, action };
+    if (hostConn && hostConn.open) hostConn.send(msg);
+    if (bcChannel) bcChannel.postMessage(msg);
+  }
+}
+
+/* ============================================================================
+   AUTHORITATIVE GAME RULES & ACTION PROCESSOR (Host Only)
+   ============================================================================ */
+function addLog(text, cls = 'sys') {
+  gameState.logs.push({ text, cls });
+}
+
+function drawFromDeck(count) {
+  const drawn = [];
+  for (let i = 0; i < count; i++) {
+    if (gameState.deck.length === 0) {
+      if (gameState.discard.length === 0) break;
+      gameState.deck = shuffle(gameState.discard);
+      gameState.discard = [];
+      addLog('Draw pile exhausted — Discard pile reshuffled into new Draw pile.', 'sys');
+    }
+    drawn.push(gameState.deck.pop());
+  }
+  return drawn;
+}
+
+function getEligibleChancellors() {
+  const gs = gameState;
+  const livingCount = gs.players.filter(p => p.alive).length;
+  return gs.players.filter((p, idx) => {
+    if (!p.alive || idx === gs.presidentIdx) return false;
+    if (p.id === gs.prevChanId) return false;
+    if (livingCount > 5 && p.id === gs.prevPresId) return false;
+    return true;
+  });
+}
+
+function advancePresidency() {
+  const gs = gameState;
+  if (gs.specialNextPresIdx !== null) {
+    gs.presidentIdx = gs.specialNextPresIdx;
+    gs.specialNextPresIdx = null;
+  } else {
+    let next = (gs.presidentIdx + 1) % gs.players.length;
+    while (!gs.players[next].alive) next = (next + 1) % gs.players.length;
+    gs.presidentIdx = next;
+  }
+  gs.chancellorIdx = null;
+  gs.vetoRequested = false;
+  gs.phase = 'NOMINATE';
+}
+
+function processClientAction(actorId, action) {
+  if (!isRoomHost || !gameState || gameState.phase === 'GAME_OVER') return;
+  const gs = gameState;
+  const pres = gs.players[gs.presidentIdx];
+  const chan = gs.chancellorIdx !== null ? gs.players[gs.chancellorIdx] : null;
+
+  if (action.type === 'NOMINATE' && gs.phase === 'NOMINATE' && pres.id === actorId) {
+    const targetIdx = gs.players.findIndex(p => p.id === action.targetId);
+    const eligible = getEligibleChancellors();
+    if (targetIdx === -1 || !eligible.some(p => p.id === action.targetId)) return;
+
+    gs.chancellorIdx = targetIdx;
+    gs.players.forEach(p => { p.vote = null; });
+    gs.phase = 'VOTE';
+    addLog(`President ${pres.name} nominated ${gs.players[targetIdx].name} for Chancellor.`, 'sys');
+  }
+
+  else if (action.type === 'VOTE' && gs.phase === 'VOTE') {
+    const voter = gs.players.find(p => p.id === actorId && p.alive);
+    if (!voter) return;
+    voter.vote = action.vote;
+
+    if (gs.players.filter(p => p.alive).every(p => p.vote !== null)) {
+      resolveElection();
+    }
+  }
+
+  else if (action.type === 'PRES_DISCARD' && gs.phase === 'LEG_PRES' && pres.id === actorId) {
+    const idx = action.index;
+    if (idx < 0 || idx >= gs.legHand.length) return;
+    const discarded = gs.legHand.splice(idx, 1)[0];
+    gs.lastPresDiscarded = discarded;
+    if (discarded !== 'Article48' && discarded !== 'EnablingAct') {
+      gs.discard.push(discarded);
+    }
+    gs.phase = 'LEG_CHAN';
+    addLog(`President ${pres.name} discarded 1 card and passed 2 to Chancellor ${chan.name}.`, 'sys');
+  }
+
+  else if (action.type === 'CHAN_ENACT' && gs.phase === 'LEG_CHAN' && chan.id === actorId) {
+    const idx = action.index;
+    if (idx < 0 || idx >= gs.legHand.length) return;
+    const enacted = gs.legHand.splice(idx, 1)[0];
+    const discarded = gs.legHand.pop();
+    if (discarded && discarded !== 'Article48' && discarded !== 'EnablingAct') {
+      gs.discard.push(discarded);
+    }
+    gs.legHand = [];
+    gs.electionTracker = 0;
+    enactPolicyCard(enacted, false);
+  }
+
+  else if (action.type === 'REQUEST_VETO' && gs.phase === 'LEG_CHAN' && chan.id === actorId && gs.fascistTrack.length >= 5) {
+    gs.vetoRequested = true;
+    addLog(`Chancellor ${chan.name} proposed a VETO of the agenda!`, 'fas');
+  }
+
+  else if (action.type === 'RESPOND_VETO' && gs.phase === 'LEG_CHAN' && pres.id === actorId && gs.vetoRequested) {
+    if (action.agree) {
+      gs.legHand.forEach(c => { if (c !== 'Article48' && c !== 'EnablingAct') gs.discard.push(c); });
+      gs.legHand = [];
+      gs.vetoRequested = false;
+      addLog(`President ${pres.name} AGREED to the Veto! Both cards discarded.`, 'fas');
+      advanceElectionTracker();
+    } else {
+      gs.vetoRequested = false;
+      addLog(`President ${pres.name} REJECTED the Veto! Chancellor ${chan.name} must enact a policy.`, 'sys');
+    }
+  }
+
+  else if (action.type === 'RESOLVE_POWER' && (gs.phase === 'EXEC_POWER' || gs.phase === 'EMERGENCY_POWER')) {
+    resolveExecutivePower(actorId, action);
+  }
+
+  broadcastSanitizedStates();
+  scheduleBotTick();
+}
+
+function resolveElection() {
+  const gs = gameState;
+  const pres = gs.players[gs.presidentIdx];
+  const chan = gs.players[gs.chancellorIdx];
+  const living = gs.players.filter(p => p.alive);
+  const jaCount = living.filter(p => p.vote === 'JA').length;
+  const neinCount = living.length - jaCount;
+
+  if (jaCount > neinCount) {
+    addLog(`Election PASSED (${jaCount} Ja / ${neinCount} Nein): ${pres.name} & ${chan.name} take office.`, 'lib');
+    gs.prevPresId = pres.id;
+    gs.prevChanId = chan.id;
+
+    if (gs.fascistTrack.length >= 3 && chan.role === 'Hitler') {
+      endGame('Fascists', `Hitler (${chan.name}) was elected Chancellor after 3+ Fascist policies were enacted!`);
+      return;
+    }
+
+    gs.legHand = drawFromDeck(3);
+    gs.phase = 'LEG_PRES';
+  } else {
+    addLog(`Election FAILED (${jaCount} Ja / ${neinCount} Nein).`, 'fas');
+    advanceElectionTracker();
+  }
+}
+
+function advanceElectionTracker() {
+  const gs = gameState;
+  gs.electionTracker++;
+  if (gs.electionTracker >= 3) {
+    gs.electionTracker = 0;
+    gs.prevPresId = null;
+    gs.prevChanId = null;
+    const chaosCard = drawFromDeck(1)[0];
+    addLog(`ELECTION CHAOS! Top policy (${POLICY_META[chaosCard]?.label || chaosCard}) is enacted automatically!`, 'fas');
+    enactPolicyCard(chaosCard, true);
+  } else {
+    advancePresidency();
+  }
+}
+
+function enactPolicyCard(card, isChaos) {
+  const gs = gameState;
+  const pres = gs.players[gs.presidentIdx];
+  const chan = gs.chancellorIdx !== null ? gs.players[gs.chancellorIdx] : null;
+
+  if (card === 'Article48' || card === 'EnablingAct') {
+    const actor = card === 'Article48' ? pres : (chan || pres);
+    const directives = ['Propaganda', 'PolicyPeek', 'Impeachment', 'MarkedForExecution', 'Execution'];
+    if (gs.players.some(p => p.alive && p.markedForExecution)) directives.push('PresidentialPardon');
+    if (card === 'EnablingAct' && gs.lastPresDiscarded) directives.push('VoteOfNoConfidence');
+    const chosenDirective = directives[Math.floor(Math.random() * directives.length)];
+
+    addLog(`${POLICY_META[card].label} enacted! ${actor.name} receives directive: ${chosenDirective}.`, 'com');
+    gs.phase = 'EMERGENCY_POWER';
+    gs.pendingPower = {
+      source: card,
+      directive: chosenDirective,
+      actorId: actor.id,
+      actorName: actor.name
+    };
+    return;
+  }
+
+  if (card === 'Anarchist' && !gs.options.communists) {
+    addLog(`ANARCHIST ARTICLE enacted! Shuffling +1 Anarchist policy into deck and triggering immediate top-deck chaos!`, 'sys');
+    gs.deck = shuffle([...gs.deck, 'Anarchist']);
+    if (isChaos) {
+      endGame('Anarchist', 'An Anarchist policy was enacted via Election Tracker chaos!');
+      return;
+    }
+    const top = drawFromDeck(1)[0];
+    enactPolicyCard(top, true);
+    return;
+  }
+
+  if (card === 'Liberal') {
+    gs.liberalTrack.push('Liberal');
+    addLog(`LIBERAL POLICY enacted (${gs.liberalTrack.length}/${gs.liberalMax}).`, 'lib');
+    if (gs.liberalTrack.length >= gs.liberalMax) {
+      endGame('Liberals', `Liberals enacted ${gs.liberalMax} Liberal policies!`);
+      return;
+    }
+    advancePresidency();
+    return;
+  }
+
+  if (card === 'Fascist' || card === 'AntiCommunist') {
+    const slotIdx = gs.fascistTrack.length;
+    gs.fascistTrack.push(card);
+    addLog(`${POLICY_META[card].label.toUpperCase()} enacted (${gs.fascistTrack.length}/6).`, 'fas');
+
+    if (card === 'AntiCommunist' && gs.communistTrack.length > 0) {
+      const removed = gs.communistTrack.pop();
+      addLog(`Anti-Communist effect: Removed 1 policy (${removed}) from the Communist tracker!`, 'fas');
+    }
+
+    if (gs.fascistTrack.length === 3) {
+      gs.players.forEach(p => {
+        if (p.alive && p.markedForExecution) {
+          p.alive = false;
+          p.markedForExecution = false;
+          addLog(`MARKED FOR EXECUTION triggered at 3 Fascist policies: ${p.name} is executed!`, 'fas');
+          if (p.role === 'Hitler') {
+            endGame(gs.options.communists ? 'Liberals & Communists' : 'Liberals', `Hitler (${p.name}) was executed!`);
+            return;
+          }
+          if (p.role === 'Capitalist') {
+            gs.deck = shuffle([...gs.deck, 'Communist']);
+            addLog(`The executed player was the CAPITALIST! +1 Communist policy shuffled into the deck.`, 'com');
+          }
+        }
+      });
+      if (gs.phase === 'GAME_OVER') return;
+    }
+
+    if (gs.fascistTrack.length >= 6) {
+      endGame('Fascists', 'Fascists enacted 6 Fascist policies!');
+      return;
+    }
+
+    const power = !isChaos ? gs.fascistSlots[slotIdx] : 'None';
+    if (power && power !== 'None' && power !== 'Win') {
+      gs.phase = 'EXEC_POWER';
+      gs.pendingPower = {
+        track: 'Fascist',
+        power,
+        actorId: pres.id,
+        actorName: pres.name
+      };
+      addLog(`Fascist Presidential Power unlocked: ${power} for ${pres.name}.`, 'fas');
+    } else {
+      advancePresidency();
+    }
+    return;
+  }
+
+  if (card === 'Communist' || card === 'Anarchist' || card === 'AntiFascist') {
+    const slotIdx = gs.communistTrack.length;
+    gs.communistTrack.push(card);
+    const maxCom = gs.communistSlots.length;
+    addLog(`${POLICY_META[card].label.toUpperCase()} enacted (${gs.communistTrack.length}/${maxCom}).`, 'com');
+
+    if (card === 'AntiFascist' && gs.fascistTrack.length > 0) {
+      const removed = gs.fascistTrack.pop();
+      addLog(`Anti-Fascist effect: Removed 1 policy (${removed}) from the Fascist tracker!`, 'com');
+    }
+
+    if (gs.communistTrack.length >= maxCom) {
+      endGame('Communists', `Communists filled their ${maxCom}-slot policy tracker!`);
+      return;
+    }
+
+    const power = (!isChaos && card !== 'Anarchist') ? gs.communistSlots[slotIdx] : 'None';
+    if (power && power !== 'None' && power !== 'Win') {
+      gs.phase = 'EXEC_POWER';
+      gs.pendingPower = {
+        track: 'Communist',
+        power,
+        actorId: pres.id,
+        actorName: pres.name
+      };
+      addLog(`Communist Power activated: ${power}.`, 'com');
+    } else {
+      if (card === 'Anarchist') addLog(`Anarchist sabotage: Communist power on this slot is blocked!`, 'sys');
+      advancePresidency();
+    }
+  }
+}
+
+function resolveExecutivePower(actorId, action) {
+  const gs = gameState;
+  const pp = gs.pendingPower;
+  if (!pp || pp.actorId !== actorId) return;
+
+  if (pp.power === 'PolicyPeek' || pp.directive === 'PolicyPeek') {
+    const top3 = gs.deck.slice(-3).reverse();
+    addLog(`${pp.actorName} inspected the top 3 cards of the Policy deck.`, 'sys');
+    sendPrivateIntel(actorId, 'Policy Peek (Top 3 Cards)', 'Top card is listed first:', top3.map(c => POLICY_META[c]?.label || c));
+    gs.pendingPower = null;
+    advancePresidency();
+  }
+  else if (pp.power === 'Investigate') {
+    const target = gs.players.find(p => p.id === action.targetId && p.alive);
+    if (!target) return;
+    addLog(`${pp.actorName} investigated ${target.name}'s Party Membership card.`, 'fas');
+    sendPrivateIntel(actorId, `Investigation: ${target.name}`, `${target.name}'s Party Membership is:`, [`${target.party.toUpperCase()} PARTY`]);
+    gs.pendingPower = null;
+    advancePresidency();
+  }
+  else if (pp.power === 'SpecialElection') {
+    const idx = gs.players.findIndex(p => p.id === action.targetId && p.alive);
+    if (idx === -1) return;
+    addLog(`${pp.actorName} called a Special Election! ${gs.players[idx].name} is the next Presidential Candidate.`, 'fas');
+    gs.specialNextPresIdx = idx;
+    gs.pendingPower = null;
+    advancePresidency();
+  }
+  else if (pp.power === 'Execution' || pp.power === 'ExecutionVeto' || pp.directive === 'Execution') {
+    const target = gs.players.find(p => p.id === action.targetId && p.alive);
+    if (!target) return;
+    target.alive = false;
+    addLog(`EXECUTION: ${pp.actorName} executed ${target.name}!`, 'fas');
+    if (target.role === 'Hitler') {
+      endGame(gs.options.communists ? 'Liberals & Communists' : 'Liberals', `Hitler (${target.name}) was assassinated!`);
+      return;
+    }
+    if (target.role === 'Capitalist') {
+      gs.deck = shuffle([...gs.deck, 'Communist']);
+      addLog(`${target.name} was the CAPITALIST! +1 Communist policy shuffled into the draw deck.`, 'com');
+    } else {
+      addLog(`${target.name} was not Hitler (secret role remains hidden).`, 'sys');
+    }
+    gs.pendingPower = null;
+    advancePresidency();
+  }
+  else if (pp.power === 'Bugging') {
+    const target = gs.players.find(p => p.id === action.targetId && p.alive);
+    if (!target) return;
+    addLog(`BUGGING: The Communists secretly inspected ${target.name}'s party membership.`, 'com');
+    gs.players.filter(p => p.role === 'Communist').forEach(comPlayer => {
+      sendPrivateIntel(comPlayer.id, `Communist Bugging: ${target.name}`, `${target.name}'s Party Membership is:`, [`${target.party.toUpperCase()} PARTY`]);
+    });
+    gs.pendingPower = null;
+    advancePresidency();
+  }
+  else if (pp.power === 'Radicalisation') {
+    const target = gs.players.find(p => p.id === action.targetId && p.alive);
+    if (!target) return;
+    if (target.role === 'Hitler' || target.role === 'Capitalist') {
+      addLog(`RADICALISATION attempted — target was immune (${target.role === 'Hitler' ? 'Hitler' : 'Capitalist'} cannot become Communist)!`, 'com');
+    } else {
+      target.role = 'Communist';
+      target.party = 'Communist';
+      addLog(`RADICALISATION: A player has been secretly converted into a Communist!`, 'com');
+      sendPrivateIntel(target.id, 'You Have Been Radicalised!', 'Your party membership has been switched:', ['YOU ARE NOW A COMMUNIST']);
+    }
+    gs.pendingPower = null;
+    advancePresidency();
+  }
+  else if (pp.power === 'FiveYearPlan') {
+    gs.deck = shuffle([...gs.deck, 'Communist', 'Communist', 'Liberal']);
+    addLog(`FIVE-YEAR PLAN: 2 Communist and 1 Liberal policy shuffled into the draw deck!`, 'com');
+    gs.pendingPower = null;
+    advancePresidency();
+  }
+  else if (pp.power === 'Congress') {
+    const origNames = gs.players.filter(p => p.origCom).map(p => p.name);
+    addLog(`CONGRESS: Newly radicalised Communists learned who the original Communists are.`, 'com');
+    gs.players.filter(p => p.role === 'Communist').forEach(c => {
+      sendPrivateIntel(c.id, 'Communist Congress', 'Original Founding Communists:', origNames.length ? origNames : ['None']);
+    });
+    gs.pendingPower = null;
+    advancePresidency();
+  }
+  else if (pp.power === 'Confession') {
+    const pres = gs.players[gs.presidentIdx];
+    addLog(`CONFESSION: Sitting President ${pres.name} publicly revealed their Party Membership: ${pres.party.toUpperCase()}!`, 'com');
+    gs.pendingPower = null;
+    advancePresidency();
+  }
+  else if (pp.directive === 'Propaganda') {
+    const topCard = gs.deck[gs.deck.length - 1];
+    if (action.discardTop && topCard) {
+      gs.deck.pop();
+      gs.discard.push(topCard);
+      addLog(`PROPAGANDA: ${pp.actorName} inspected the top card and discarded it.`, 'com');
+    } else {
+      addLog(`PROPAGANDA: ${pp.actorName} inspected the top card and returned it to the deck.`, 'com');
+    }
+    gs.pendingPower = null;
+    advancePresidency();
+  }
+  else if (pp.directive === 'Impeachment') {
+    const pres = gs.players[gs.presidentIdx];
+    const chan = gs.players[gs.chancellorIdx];
+    const subject = pp.source === 'Article48' ? chan : pres;
+    const recipient = gs.players.find(p => p.id === action.targetId && p.alive && p.id !== actorId);
+    if (!recipient || !subject) return;
+    addLog(`IMPEACHMENT: ${subject.name} was forced to reveal their Party Membership to ${recipient.name}.`, 'com');
+    sendPrivateIntel(recipient.id, `Impeachment Disclosure: ${subject.name}`, `${subject.name}'s Party Membership is:`, [`${subject.party.toUpperCase()} PARTY`]);
+    gs.pendingPower = null;
+    advancePresidency();
+  }
+  else if (pp.directive === 'MarkedForExecution') {
+    const target = gs.players.find(p => p.id === action.targetId && p.alive);
+    if (!target) return;
+    target.markedForExecution = true;
+    addLog(`MARKED FOR EXECUTION: ${target.name} will be executed once 3 Fascist policies are out!`, 'fas');
+    gs.pendingPower = null;
+    advancePresidency();
+  }
+  else if (pp.directive === 'PresidentialPardon') {
+    const target = gs.players.find(p => p.id === action.targetId && p.markedForExecution);
+    if (!target) return;
+    target.markedForExecution = false;
+    addLog(`PRESIDENTIAL PARDON: ${target.name} is no longer Marked for Execution.`, 'lib');
+    gs.pendingPower = null;
+    advancePresidency();
+  }
+  else if (pp.directive === 'VoteOfNoConfidence') {
+    const card = gs.lastPresDiscarded;
+    addLog(`VOTE OF NO CONFIDENCE: Chancellor ${pp.actorName} enacted the card the President discarded (${POLICY_META[card]?.label || card})!`, 'com');
+    gs.pendingPower = null;
+    enactPolicyCard(card, false);
+  }
+}
+
+function sendPrivateIntel(targetId, title, subtitle, lines) {
+  const payload = { type: 'PRIVATE_INTEL', targetId, title, subtitle, lines };
+  if (targetId === myClientId || (playMode === 'pass' && targetId === activePassSeatId)) {
+    showIntelModal(title, subtitle, lines);
+  }
+  if (playMode === 'p2p') {
+    const conn = guestConns[targetId];
+    if (conn && conn.open) conn.send(payload);
+    if (bcChannel) bcChannel.postMessage(payload);
+  }
+}
+
+/* ============================================================================
+   XL CONDITIONAL WIN EVALUATION (Capitalist, Anarchist, Monarchist)
+   ============================================================================ */
+function endGame(primaryWinner, reason) {
+  const gs = gameState;
+  gs.phase = 'GAME_OVER';
+  const extras = [];
+
+  const capPlayer = gs.players.find(p => p.role === 'Capitalist');
+  const anaPlayer = gs.players.find(p => p.role === 'Anarchist');
+  const monPlayer = gs.players.find(p => p.role === 'Monarchist');
+
+  const comWon = primaryWinner.includes('Communist') && primaryWinner !== 'Liberals & Communists';
+  const anaWon = primaryWinner === 'Anarchist' ||
+    (anaPlayer && gs.options.communists && comWon && gs.communistTrack.filter(c => c === 'Anarchist').length >= 2) ||
+    (anaPlayer && reason.includes('Hitler') && reason.includes('assassinated'));
+
+  if (anaPlayer && anaWon && primaryWinner !== 'Anarchist') {
+    extras.push(`Anarchist (${anaPlayer.name}) also fulfills their win condition!`);
+  }
+  if (capPlayer && !comWon && !anaWon) {
+    extras.push(`Capitalist (${capPlayer.name}) wins alongside ${primaryWinner} (Communists & Anarchists defeated)!`);
+  }
+  if (monPlayer && primaryWinner === 'Fascists') {
+    const hitlerElectedAfter3 = reason.includes('Hitler') && reason.includes('elected Chancellor');
+    if (!hitlerElectedAfter3) {
+      extras.push(`Monarchist (${monPlayer.name}) wins with the Fascists (Hitler never became Chancellor after 3 Fascist policies)!`);
+    } else {
+      extras.push(`Monarchist (${monPlayer.name}) loses because Hitler seized power as Chancellor!`);
+    }
+  }
+
+  gs.winner = primaryWinner;
+  gs.winReason = [reason, ...extras].join(' ');
+  addLog(`GAME OVER — ${gs.winner.toUpperCase()} WIN! ${gs.winReason}`, 'com');
+}
+
+/* ============================================================================
+   AI BOT AUTOMATION
+   ============================================================================ */
+let botTimer = null;
+function scheduleBotTick() {
+  if (!isRoomHost || !gameState || gameState.phase === 'GAME_OVER') return;
+  clearTimeout(botTimer);
+  botTimer = setTimeout(runBotStep, 950);
+}
+
+function runBotStep() {
+  if (!isRoomHost || !gameState || gameState.phase === 'GAME_OVER') return;
+  const gs = gameState;
+  const pres = gs.players[gs.presidentIdx];
+  const chan = gs.chancellorIdx !== null ? gs.players[gs.chancellorIdx] : null;
+
+  if (gs.phase === 'NOMINATE' && pres.isBot) {
+    const eligible = getEligibleChancellors();
+    const pick = eligible[Math.floor(Math.random() * eligible.length)];
+    if (pick) processClientAction(pres.id, { type: 'NOMINATE', targetId: pick.id });
+  }
+  else if (gs.phase === 'VOTE') {
+    const pendingBot = gs.players.find(p => p.alive && p.isBot && p.vote === null);
+    if (pendingBot) {
+      let vote = Math.random() < 0.62 ? 'JA' : 'NEIN';
+      if (pendingBot.party === 'Fascist' && chan && chan.role === 'Hitler' && gs.fascistTrack.length >= 3) vote = 'JA';
+      processClientAction(pendingBot.id, { type: 'VOTE', vote });
+    }
+  }
+  else if (gs.phase === 'LEG_PRES' && pres.isBot) {
+    let discardIdx = 0;
+    gs.legHand.forEach((c, i) => {
+      if (pres.party === 'Liberal' && c === 'Fascist') discardIdx = i;
+      if (pres.party === 'Fascist' && c === 'Liberal') discardIdx = i;
+      if (pres.party === 'Communist' && c === 'Fascist') discardIdx = i;
+    });
+    processClientAction(pres.id, { type: 'PRES_DISCARD', index: discardIdx });
+  }
+  else if (gs.phase === 'LEG_CHAN' && chan && chan.isBot) {
+    if (gs.vetoRequested && pres.isBot) {
+      processClientAction(pres.id, { type: 'RESPOND_VETO', agree: true });
+      return;
+    }
+    let enactIdx = 0;
+    gs.legHand.forEach((c, i) => {
+      if (chan.party === 'Liberal' && c === 'Liberal') enactIdx = i;
+      if (chan.party === 'Fascist' && (c === 'Fascist' || c === 'AntiCommunist')) enactIdx = i;
+      if (chan.party === 'Communist' && (c === 'Communist' || c === 'AntiFascist')) enactIdx = i;
+    });
+    processClientAction(chan.id, { type: 'CHAN_ENACT', index: enactIdx });
+  }
+  else if ((gs.phase === 'EXEC_POWER' || gs.phase === 'EMERGENCY_POWER') && gs.pendingPower) {
+    const actor = gs.players.find(p => p.id === gs.pendingPower.actorId);
+    if (actor && actor.isBot) {
+      const others = gs.players.filter(p => p.alive && p.id !== actor.id);
+      const target = others[Math.floor(Math.random() * others.length)];
+      processClientAction(actor.id, {
+        type: 'RESOLVE_POWER',
+        targetId: target ? target.id : null,
+        discardTop: Math.random() < 0.5
+      });
+    }
+  }
+}
+
+/* ============================================================================
+   UI RENDERING (Client & Host View)
+   ============================================================================ */
+function receiveSanitizedSnapshot(snap, fromStorage = false) {
+  viewState = snap;
+  document.getElementById('lobbyView').style.display = 'none';
+  document.getElementById('gameView').classList.add('active');
+  document.getElementById('mobileDock').classList.add('active');
+  renderGameTable();
+  if (!fromStorage && !isRoomHost) {
+    persistSession();
+  }
+}
+
+function toggleSecretDossier() {
+  secretRevealed = !secretRevealed;
+  document.getElementById('secretDossier').classList.toggle('blurred', !secretRevealed);
+  document.getElementById('toggleSecretBtn').textContent = secretRevealed ? '🙈 Hide Role' : '👁️ Reveal Role';
+}
+
+function switchPassSeat(seatId) {
+  activePassSeatId = seatId;
+  secretRevealed = false;
+  document.getElementById('secretDossier').classList.add('blurred');
+  document.getElementById('toggleSecretBtn').textContent = '👁️ Reveal Role';
+  broadcastSanitizedStates();
+}
+
+function renderGameTable() {
+  const vs = viewState;
+  if (!vs) return;
+
+  const passSel = document.getElementById('passSeatSelect');
+  if (playMode === 'pass') {
+    passSel.style.display = 'inline-block';
+    passSel.innerHTML = vs.players.filter(p => !p.isBot).map(p =>
+      `<option value="${p.id}" ${p.id === vs.viewerId ? 'selected' : ''}>Device View: ${escapeHtml(p.name)}</option>`
+    ).join('');
+  } else {
+    passSel.style.display = 'none';
+  }
+
+  const me = vs.players.find(p => p.id === vs.viewerId);
+  if (me) {
+    document.getElementById('myNameLabel').textContent = me.name;
+    document.getElementById('myPortraitBox').innerHTML = getPortraitSVG(me.revealedRole || 'Liberal');
+    document.getElementById('myRoleLabel').textContent = `${me.revealedRole || '?'} (${me.revealedParty || '?'} Party)`;
+
+    const knownTeam = vs.players.filter(p => p.id !== me.id && p.revealedRole);
+    document.getElementById('myAlliesLabel').textContent = knownTeam.length
+      ? 'Known Allies: ' + knownTeam.map(a => `${a.name} (${a.revealedRole})`).join(', ')
+      : 'You start with no known allies.';
+  }
+
+  const libSlots = document.getElementById('liberalSlots');
+  libSlots.style.gridTemplateColumns = `repeat(${vs.liberalMax}, 1fr)`;
+  document.getElementById('libWinHint').textContent = `Enact ${vs.liberalMax} to Win`;
+  libSlots.innerHTML = Array.from({ length: vs.liberalMax }).map((_, i) => {
+    const card = vs.liberalTrack[i];
+    return `<div class="policy-slot">
+      ${i === vs.liberalMax - 1 ? '<span class="power-icon">🕊️</span><span class="power-hint">Liberals Win</span>' : `<span class="power-hint">Article ${i + 1}</span>`}
+      ${card ? renderEnactedSlotCard(card) : ''}
+    </div>`;
+  }).join('');
+
+  const fasLabels = {
+    None: '',
+    PolicyPeek: '👁️ Policy Peek',
+    Investigate: '🔍 Investigate',
+    SpecialElection: '🎖️ Special Election',
+    Execution: '🔫 Execution',
+    ExecutionVeto: '🔫 Kill + Veto',
+    Win: '💀 Fascists Win'
+  };
+  document.getElementById('fascistSlots').innerHTML = vs.fascistSlots.map((pwr, i) => {
+    const card = vs.fascistTrack[i];
+    return `<div class="policy-slot ${i >= 3 ? 'veto-zone' : ''}">
+      <span class="power-hint">${fasLabels[pwr] || ''}</span>
+      ${card ? renderEnactedSlotCard(card) : ''}
+    </div>`;
+  }).join('');
+
+  const comBoard = document.getElementById('communistBoard');
+  if (vs.options.communists) {
+    comBoard.style.display = 'block';
+    const comSlots = document.getElementById('communistSlots');
+    comSlots.style.gridTemplateColumns = `repeat(${vs.communistSlots.length}, 1fr)`;
+    document.getElementById('comWinHint').textContent = `Enact ${vs.communistSlots.length} or Assassinate Hitler`;
+    const comLabels = {
+      None: '',
+      Bugging: '🐞 Bugging',
+      Radicalisation: '✊ Radicalise',
+      FiveYearPlan: '5️⃣ 5-Year Plan',
+      Congress: '🏛️ Congress',
+      Confession: '📜 Confession',
+      Win: '☭ Coms Win'
+    };
+    comSlots.innerHTML = vs.communistSlots.map((pwr, i) => {
+      const card = vs.communistTrack[i];
+      return `<div class="policy-slot">
+        <span class="power-hint">${comLabels[pwr] || ''}</span>
+        ${card ? renderEnactedSlotCard(card) : ''}
+      </div>`;
+    }).join('');
+  } else {
+    comBoard.style.display = 'none';
+  }
+
+  for (let i = 0; i < 4; i++) {
+    document.getElementById('et' + i).classList.toggle('active', i === vs.electionTracker);
+  }
+  document.getElementById('drawCount').textContent = vs.drawCount;
+  document.getElementById('discardCount').textContent = vs.discardCount;
+  document.getElementById('vetoBadge').style.display = vs.fascistTrack.length >= 5 ? 'inline' : 'none';
+
+  renderPhaseControls(vs, me);
+
+  const pres = vs.players[vs.presidentIdx];
+  const chan = vs.chancellorIdx !== null ? vs.players[vs.chancellorIdx] : null;
+  const selectableIds = getSelectableSeatIds(vs, me);
+
+  document.getElementById('seatsGrid').innerHTML = vs.players.map((p, idx) => {
+    const isPres = pres && pres.id === p.id;
+    const isChan = chan && chan.id === p.id;
+    const isSel = selectableIds.has(p.id);
+
+    let voteBadge = '';
+    if (p.alive && p.vote) {
+      if (p.vote === 'CAST') voteBadge = `<span class="vote-chip" style="background:#2d3240;color:#fff;border:1px solid #555;">VOTED</span>`;
+      else voteBadge = `<span class="vote-chip ${p.vote === 'JA' ? 'vote-ja' : 'vote-nein'}">${p.vote}!</span>`;
+    }
+
+    const avatarRole = (p.id === me?.id && !secretRevealed && vs.phase !== 'GAME_OVER')
+      ? 'Unknown'
+      : (p.revealedRole || 'Unknown');
+
+    return `<div class="seat-card ${p.alive ? '' : 'dead'} ${isPres ? 'president' : ''} ${isChan ? 'chancellor' : ''} ${isSel ? 'selectable' : ''}"
+                 onclick="${isSel ? `handleSeatClick('${p.id}')` : ''}">
+      ${voteBadge}
+      <div class="seat-header">
+        <div class="seat-avatar">${getPortraitSVG(avatarRole)}</div>
+        <div style="min-width:0;">
+          <div class="seat-name">${idx + 1}. ${escapeHtml(p.name)}</div>
+          <div style="font-size:11px; color:var(--text-secondary);">
+            ${!p.alive ? '☠️ Executed' : (avatarRole !== 'Unknown' ? `<strong>${avatarRole}</strong>` : (p.isBot ? 'AI Delegate' : 'Connected'))}
+          </div>
+        </div>
+      </div>
+      <div>
+        ${isPres ? '<span class="office-badge badge-pres">President</span> ' : ''}
+        ${isChan ? '<span class="office-badge badge-chan">Chancellor</span> ' : ''}
+        ${p.markedForExecution && p.alive ? '<span class="office-badge badge-marked">Marked</span> ' : ''}
+        ${!isPres && !isChan && (p.id === vs.prevPresId || p.id === vs.prevChanId) ? '<span class="office-badge badge-prev">Term Limited</span>' : ''}
+      </div>
+    </div>`;
+  }).join('');
+
+  const logFeed = document.getElementById('logFeed');
+  logFeed.innerHTML = vs.logs.map(l => `<div class="log-entry ${l.cls}">${escapeHtml(l.text)}</div>`).join('');
+  logFeed.scrollTop = logFeed.scrollHeight;
+}
+
+function renderEnactedSlotCard(card) {
+  const m = POLICY_META[card] || { label: card, cls: 'Liberal', slotCss: 'art-liberal' };
+  return `<div class="enacted-article ${m.slotCss}">
+    ${getCardIconSVG(card)}
+    <div class="art-title">${m.label.replace(' Article', '')}</div>
+  </div>`;
+}
+
+function getSelectableSeatIds(vs, me) {
+  const set = new Set();
+  if (!me || !me.alive) return set;
+  const pres = vs.players[vs.presidentIdx];
+
+  if (vs.phase === 'NOMINATE' && pres && pres.id === me.id) {
+    const livingCount = vs.players.filter(p => p.alive).length;
+    vs.players.forEach(p => {
+      if (!p.alive || p.id === pres.id) return;
+      if (p.id === vs.prevChanId) return;
+      if (livingCount > 5 && p.id === vs.prevPresId) return;
+      set.add(p.id);
+    });
+  } else if ((vs.phase === 'EXEC_POWER' || vs.phase === 'EMERGENCY_POWER') && vs.pendingPower && vs.pendingPower.actorId === me.id) {
+    const pwr = vs.pendingPower.power || vs.pendingPower.directive;
+    const targetPowers = ['Investigate', 'SpecialElection', 'Execution', 'ExecutionVeto', 'Bugging', 'Radicalisation', 'Impeachment', 'MarkedForExecution', 'PresidentialPardon'];
+    if (targetPowers.includes(pwr)) {
+      vs.players.forEach(p => {
+        if (!p.alive || p.id === me.id) return;
+        if (pwr === 'PresidentialPardon' && !p.markedForExecution) return;
+        set.add(p.id);
+      });
+    }
+  }
+  return set;
+}
+
+function handleSeatClick(targetId) {
+  const vs = viewState;
+  if (!vs) return;
+  if (vs.phase === 'NOMINATE') {
+    dispatchAction({ type: 'NOMINATE', targetId });
+  } else if (vs.phase === 'EXEC_POWER' || vs.phase === 'EMERGENCY_POWER') {
+    dispatchAction({ type: 'RESOLVE_POWER', targetId });
+  }
+}
+
+function renderPhaseControls(vs, me) {
+  const titleEl = document.getElementById('phaseTitle');
+  const descEl = document.getElementById('phaseDesc');
+  const ctrlEl = document.getElementById('phaseControls');
+  const pres = vs.players[vs.presidentIdx];
+  const chan = vs.chancellorIdx !== null ? vs.players[vs.chancellorIdx] : null;
+  ctrlEl.innerHTML = '';
+
+  if (vs.phase === 'GAME_OVER') {
+    titleEl.textContent = `🏆 VICTORY: ${vs.winner.toUpperCase()}`;
+    descEl.textContent = vs.winReason;
+    if (isRoomHost) {
+      ctrlEl.innerHTML = `<button class="btn btn-primary" onclick="hostStartGame()">Play Again (Same Lobby)</button>`;
+    }
+    return;
+  }
+
+  if (vs.phase === 'NOMINATE') {
+    titleEl.textContent = `Presidential Nomination — ${pres.name}`;
+    if (me && pres.id === me.id) {
+      descEl.textContent = 'Tap an eligible green-highlighted delegate below to nominate them as Chancellor.';
+    } else {
+      descEl.textContent = `Waiting for President ${pres.name} to nominate a Chancellor...`;
+    }
+  }
+
+  else if (vs.phase === 'VOTE') {
+    titleEl.textContent = `Election: President ${pres.name} & Chancellor ${chan.name}`;
+    if (me && me.alive && !me.vote) {
+      descEl.textContent = 'Cast your secret ballot on your phone now!';
+      ctrlEl.innerHTML = `<div class="ballot-row" style="justify-content:flex-start;">
+        <div class="ballot-card ballot-ja" onclick="dispatchAction({type:'VOTE', vote:'JA'})">
+          <div class="ballot-word">ja!</div>
+          <div class="ballot-sub">(YES)</div>
+        </div>
+        <div class="ballot-card ballot-nein" onclick="dispatchAction({type:'VOTE', vote:'NEIN'})">
+          <div class="ballot-word">nein</div>
+          <div class="ballot-sub">(NO)</div>
+        </div>
+      </div>`;
+    } else {
+      const voted = vs.players.filter(p => p.alive && p.vote).length;
+      const total = vs.players.filter(p => p.alive).length;
+      descEl.textContent = `Ballots cast: ${voted} / ${total}. Waiting for remaining delegates...`;
+    }
+  }
+
+  else if (vs.phase === 'LEG_PRES') {
+    titleEl.textContent = `Legislative Session — President ${pres.name}`;
+    if (me && pres.id === me.id) {
+      descEl.textContent = 'Select 1 policy card below to DISCARD (the remaining 2 pass to the Chancellor):';
+      ctrlEl.innerHTML = renderHandHTML(vs.legHand, 'PRES_DISCARD', 'Discard');
+    } else {
+      descEl.textContent = `President ${pres.name} is privately reviewing 3 drawn policies...`;
+    }
+  }
+
+  else if (vs.phase === 'LEG_CHAN') {
+    titleEl.textContent = `Legislative Session — Chancellor ${chan.name}`;
+    if (vs.vetoRequested && me && pres.id === me.id) {
+      descEl.textContent = `Chancellor ${chan.name} requested a VETO! Do you consent to discard both policies?`;
+      ctrlEl.innerHTML = `<div style="display:flex; gap:10px;">
+        <button class="btn btn-fas" onclick="dispatchAction({type:'RESPOND_VETO', agree:true})">Consent to Veto</button>
+        <button class="btn" onclick="dispatchAction({type:'RESPOND_VETO', agree:false})">Reject Veto</button>
+      </div>`;
+    } else if (me && chan.id === me.id && !vs.vetoRequested) {
+      descEl.textContent = 'Select 1 policy card below to ENACT into law:';
+      let html = renderHandHTML(vs.legHand, 'CHAN_ENACT', 'Enact');
+      if (vs.fascistTrack.length >= 5) {
+        html += `<button class="btn btn-fas btn-sm" onclick="dispatchAction({type:'REQUEST_VETO'})">Propose Veto Power</button>`;
+      }
+      ctrlEl.innerHTML = html;
+    } else {
+      descEl.textContent = `Chancellor ${chan.name} is choosing which policy to enact...`;
+    }
+  }
+
+  else if (vs.phase === 'EXEC_POWER' || vs.phase === 'EMERGENCY_POWER') {
+    const pp = vs.pendingPower;
+    const pwr = pp.power || pp.directive;
+    titleEl.textContent = `Executive Action: ${pwr} (${pp.actorName})`;
+
+    if (me && pp.actorId === me.id) {
+      const instantPowers = ['PolicyPeek', 'FiveYearPlan', 'Congress', 'Confession', 'VoteOfNoConfidence'];
+      if (instantPowers.includes(pwr)) {
+        descEl.textContent = `Tap below to execute ${pwr}:`;
+        ctrlEl.innerHTML = `<button class="btn btn-primary" onclick="dispatchAction({type:'RESOLVE_POWER'})">Execute ${pwr}</button>`;
+      } else if (pwr === 'Propaganda') {
+        descEl.textContent = 'Propaganda Decree: Inspect the top card of the draw pile and choose whether to discard or keep it.';
+        ctrlEl.innerHTML = `<div style="display:flex; gap:10px;">
+          <button class="btn btn-fas" onclick="dispatchAction({type:'RESOLVE_POWER', discardTop:true})">Discard Top Card</button>
+          <button class="btn btn-lib" onclick="dispatchAction({type:'RESOLVE_POWER', discardTop:false})">Keep on Top</button>
+        </div>`;
+      } else {
+        descEl.textContent = `Select a highlighted target player below for ${pwr}.`;
+      }
+    } else {
+      descEl.textContent = `Waiting for ${pp.actorName} to resolve ${pwr}...`;
+    }
+  }
+}
+
+function renderHandHTML(cards, actionType, verb) {
+  return `<div class="hand-cards" style="justify-content:flex-start;">` + cards.map((c, idx) => {
+    const m = POLICY_META[c] || { label: c, cls: 'Liberal', css: 'card-liberal', desc: '' };
+    return `<div class="pnp-card ${m.css}" onclick="dispatchAction({type:'${actionType}', index:${idx}})">
+      <div class="card-head">${m.label}</div>
+      ${getCardIconSVG(c)}
+      <div class="card-sub">${verb}</div>
+      <div class="card-desc">${m.desc}</div>
+    </div>`;
+  }).join('') + `</div>`;
+}
+
+function showIntelModal(title, subtitle, lines) {
+  const body = document.getElementById('actionModalBody');
+  body.innerHTML = `
+    <div class="panel-header">
+      <div class="panel-title" style="color:var(--com-gold);">🔒 ${escapeHtml(title)}</div>
+    </div>
+    <p style="font-size:13px; color:var(--text-secondary); margin-bottom:12px;">${escapeHtml(subtitle)}</p>
+    <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:18px;">
+      ${lines.map(l => `<div style="background:var(--bg-void); border:1px solid var(--border-gold); padding:10px 12px; border-radius:7px; font-family:'Oswald',sans-serif; font-size:16px; letter-spacing:0.05em; color:var(--text-primary);">${escapeHtml(l)}</div>`).join('')}
+    </div>
+    <button class="btn btn-primary" style="width:100%;" onclick="closeModal('actionModal')">Understood (Close Secret)</button>
+  `;
+  openModal('actionModal');
+}
+
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+function returnToLobbyPreserveRoom() {
+  gameState = null;
+  viewState = null;
+  document.getElementById('gameView').classList.remove('active');
+  document.getElementById('mobileDock').classList.remove('active');
+  document.getElementById('lobbyView').style.display = 'grid';
+  renderLobby();
+  persistSession();
+}
+
+function escapeHtml(str) {
+  return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+}
+
+/* ============================================================================
+   BOOT INITIALIZATION (Restore Saved Session or Check Invite Link)
+   ============================================================================ */
+window.addEventListener('DOMContentLoaded', () => {
+  const params = new URLSearchParams(window.location.search);
+  const inviteRoom = params.get('room');
+
+  if (inviteRoom) {
+    // Joining via shared link overrides any stale saved room
+    setPlayMode('p2p');
+    document.getElementById('joinCodeInput').value = inviteRoom.toUpperCase();
+    renderRatioPreview();
+    return;
+  }
+
+  const restored = restoreSavedSession();
+  if (!restored) {
+    setPlayMode('p2p');
+    renderRatioPreview();
+  }
+});
+</script>
+</body>
+</html>
+```
