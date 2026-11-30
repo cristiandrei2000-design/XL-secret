@@ -1,4 +1,3 @@
-```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -37,7 +36,7 @@
       --com-dark: #330a0e;
 
       --ana-primary: #575261;
-      --ana-bright: #a69db8;
+      --ana-bright: #b4aac7;
 
       --cap-primary: #277354;
       --cap-bright: #45c491;
@@ -79,7 +78,7 @@
     ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.16); border-radius: 99px; }
     ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.28); }
 
-    /* Top Navigation Bar (Weimar Noir Chrome) */
+    /* Top Navigation Bar */
     .topbar {
       height: 58px;
       background: rgba(12, 14, 19, 0.92);
@@ -396,6 +395,10 @@
     .toggle-card:hover {
       border-color: var(--border-strong);
       background: #212632;
+    }
+    .toggle-card.disabled-card {
+      opacity: 0.45;
+      pointer-events: none;
     }
     .toggle-info h4 {
       font-family: 'Oswald', sans-serif;
@@ -829,6 +832,7 @@
     .log-entry.lib { border-left-color: var(--lib-bright); color: #d5ebfa; }
     .log-entry.fas { border-left-color: var(--fas-bright); color: #fad7d4; }
     .log-entry.com { border-left-color: var(--com-gold); color: #faecd0; }
+    .log-entry.ana { border-left-color: var(--ana-bright); color: #e4dff0; }
     .log-entry.sys { border-left-color: #6b7280; }
 
     /* Modals & Print-and-Play Card Hand */
@@ -991,9 +995,9 @@
       <div class="save-badge hidden" id="saveBadge" title="Session automatically saved to this browser">
         <span>●</span><span class="save-label">Auto-Saved</span>
       </div>
-      <button class="btn btn-sm" onclick="downloadStandaloneHTML()" title="Download HTML file to host on GitHub Pages / Netlify">⬇ Save HTML</button>
+      <button class="btn btn-sm" onclick="downloadStandaloneHTML()" title="Download HTML file as index.html for GitHub Pages">⬇ Save HTML</button>
       <button class="btn btn-sm" onclick="openModal('rulesModal')">📜 Rules</button>
-      <button class="btn btn-sm btn-danger-ghost" id="clearSaveBtn" onclick="wipeSavedSession()" title="Clear saved session and start fresh">New / Reset</button>
+      <button class="btn btn-sm btn-danger-ghost" id="clearSaveBtn" onclick="wipeSavedSession()" title="Clear saved session and start fresh">Reset Session</button>
     </div>
   </header>
 
@@ -1079,7 +1083,7 @@
       <div class="toggle-card">
         <div class="toggle-info">
           <h4 style="color:var(--com-gold);">☭ The Communist Party (6–20 Players)</h4>
-          <p>Adds a 3rd faction with their own policy track, <strong>Bugging</strong>, <strong>Radicalisation</strong>, <strong>Five-Year Plan</strong>, <strong>Congress</strong>, and <strong>Confession</strong> powers. Wins by filling their track or assassinating Hitler.</p>
+          <p>Adds a 3rd faction with their own policy track, <strong>Bugging</strong>, <strong>Radicalisation</strong>, <strong>Five-Year Plan</strong>, <strong>Congress</strong>, and <strong>Confession</strong> powers. Uncheck for classic 2-party Secret Hitler + XL modules.</p>
         </div>
         <label class="switch">
           <input type="checkbox" id="optCommunists" checked onchange="syncLobbyConfig()" />
@@ -1098,10 +1102,10 @@
         </label>
       </div>
 
-      <div class="toggle-card">
+      <div class="toggle-card" id="capRow">
         <div class="toggle-info">
-          <h4 style="color:var(--cap-bright);">💲 The Capitalist Role</h4>
-          <p>Replaces 1 Liberal (requires Communists). Wins if <strong>neither</strong> Communists nor Anarchists win. Immune to Radicalisation; if assassinated, shuffles +1 Communist policy into the deck.</p>
+          <h4 style="color:var(--cap-bright);">💲 The Capitalist Role (Requires Communists)</h4>
+          <p>Replaces 1 Liberal. Wins if <strong>neither</strong> Communists nor Anarchists win. Immune to Radicalisation; if assassinated, shuffles +1 Communist policy into the deck.</p>
         </div>
         <label class="switch">
           <input type="checkbox" id="optCapitalist" checked onchange="syncLobbyConfig()" />
@@ -1111,8 +1115,8 @@
 
       <div class="toggle-card">
         <div class="toggle-info">
-          <h4 style="color:var(--ana-bright);">Ⓐ The Anarchist Role & Policies</h4>
-          <p>With Communists: replaces 1 Communist & 2 policies; wins if Communists win with 2 Anarchist policies on track (blocks powers). Without Communists: adds 3 wild policies that trigger top-deck chaos.</p>
+          <h4 style="color:var(--ana-bright);">Ⓐ The Anarchist Role & Policies (Both Modes)</h4>
+          <p id="anarchistDesc"><strong>With Communists:</strong> Replaces 1 Communist &amp; 2 policies; blocks Communist powers when enacted and wins if Communists win with 2 Anarchist policies on track (or Hitler dies).<br><strong>Without Communists:</strong> Adds 3 wild policies that shuffle +1 Anarchist card &amp; trigger Chaos; wins if Chaos enacts an Anarchist policy!</p>
         </div>
         <label class="switch">
           <input type="checkbox" id="optAnarchist" checked onchange="syncLobbyConfig()" />
@@ -1131,9 +1135,9 @@
         </label>
       </div>
 
-      <div class="toggle-card">
+      <div class="toggle-card" id="antiRow">
         <div class="toggle-info">
-          <h4 style="color:var(--fas-bright);">🛡️ Anti-Policies (Game Extender)</h4>
+          <h4 style="color:var(--fas-bright);">🛡️ Anti-Policies (Requires Communists)</h4>
           <p>Replaces 1 Communist & 1 Fascist policy with <strong>Anti-Fascist</strong> and <strong>Anti-Communist</strong> articles that remove an enemy policy from their tracker when enacted.</p>
         </div>
         <label class="switch">
@@ -1230,6 +1234,7 @@
         <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;" class="mono">
           <span class="deck-pill">DRAW: <strong id="drawCount">0</strong></span>
           <span class="deck-pill">DISCARD: <strong id="discardCount">0</strong></span>
+          <span class="deck-pill" id="anarchistDeckPill" style="display:none; color:var(--ana-bright);">Ⓐ IN DECK: <strong id="anarchistDeckCount">0</strong></span>
           <span id="vetoBadge" style="display:none; color:var(--fas-bright); font-weight:700; font-size:12px;">[VETO UNLOCKED]</span>
         </div>
       </div>
@@ -1282,18 +1287,18 @@
         </ul>
       </div>
       <div class="rule-section">
-        <h4>2. New Special Roles</h4>
+        <h4>2. The Anarchist (Both Modes)</h4>
         <ul>
-          <li><strong>Capitalist (Liberal team):</strong> Wins if neither Communists nor Anarchists win. Immune to Radicalisation. If assassinated, 1 additional Communist policy is shuffled into the deck.</li>
-          <li><strong>Anarchist:</strong> With Communists, replaces 1 Communist & 2 policies; wins if Communists win with 2 Anarchist policies on the Communist track (Anarchist policies trigger no power) or if Hitler dies. Without Communists, adds 3 Anarchist policies that trigger top-deck chaos when enacted and wins if chaos enacts an Anarchist policy.</li>
-          <li><strong>Monarchist (Fascist team):</strong> Wins if Fascists win AND Hitler never becomes Chancellor after 3 Fascist policies are enacted. Loses if Hitler is assassinated.</li>
+          <li><strong>Anarchist WITHOUT Communists:</strong> Deck starts with 3 Anarchist policies. Whenever an Anarchist policy is enacted, a new Anarchist policy is shuffled into the draw deck, the election tracker jumps to Chaos (3), and the top policy of the draw pile is enacted immediately. The Anarchist wins if an Anarchist policy is enacted as a result of the election tracker (Chaos)!</li>
+          <li><strong>Anarchist WITH Communists:</strong> Replaces 1 Communist role and 2 Communist policies with 2 Anarchist policies. Placed on the Communist tracker without triggering that slot's Communist power. Wins if Communists win and at least 2 policies on the Communist tracker are Anarchist policies, OR if Hitler is assassinated.</li>
         </ul>
       </div>
       <div class="rule-section">
-        <h4>3. Anti-Policies & Emergency Powers</h4>
+        <h4>3. Capitalist, Monarchist, Anti-Policies & Emergency Powers</h4>
         <ul>
-          <li><strong>Anti-Communist / Anti-Fascist Policies:</strong> Placed on the opposite party's tracker, triggers their power, and removes 1 enemy policy from the enemy tracker.</li>
-          <li><strong>Article 48 (President) & Enabling Act (Chancellor):</strong> Grants immediate executive decrees: <em>Propaganda</em> (peek & optionally discard top card), <em>Policy Peek</em> (top 3 cards), <em>Impeachment</em> (force partner to show party card to a chosen player), <em>Marked for Execution</em> (executes target once 3 Fascist policies are out), <em>Execution</em>, <em>Presidential Pardon</em>, or <em>Vote of No Confidence</em> (Chancellor enacts the card the President discarded).</li>
+          <li><strong>Capitalist (Liberal team):</strong> Wins if neither Communists nor Anarchists win. Immune to Radicalisation. If assassinated, +1 Communist policy is shuffled into the deck.</li>
+          <li><strong>Monarchist (Fascist team):</strong> Wins if Fascists win AND Hitler never becomes Chancellor after 3 Fascist policies are enacted. Loses if Hitler is assassinated.</li>
+          <li><strong>Anti-Policies & Emergency Powers:</strong> Anti-Communist / Anti-Fascist policies remove 1 enemy policy from their tracker. Article 48 & Enabling Act trigger executive decrees (Propaganda, Policy Peek, Impeachment, Marked for Execution, Execution, Presidential Pardon, or Vote of No Confidence).</li>
         </ul>
       </div>
     </div>
@@ -1373,6 +1378,8 @@ function getPortraitSVG(role) {
       <ellipse cx="59" cy="50" rx="4" ry="3" fill="#e0b354"/>
       <polygon points="48,58 52,58 50,61" fill="#d9828b"/>
       <path d="M22 120 L32 80 L68 80 L78 120 Z" fill="#e7dec8"/>
+      <circle cx="50" cy="100" r="10" fill="none" stroke="#18181c" stroke-width="2"/>
+      <path d="M44 107 L50 91 L56 107 M43 102 L57 102" fill="none" stroke="#18181c" stroke-width="2"/>
     </svg>`,
     Monarchist: `<svg viewBox="0 0 100 120" width="100%" height="100%">
       <rect width="100" height="120" fill="#4c3063"/>
@@ -1403,9 +1410,30 @@ function getCardIconSVG(type) {
 }
 
 /* ============================================================================
-   XL PARTY RATIOS & TRACKER DEFINITIONS (From Secret Hitler XL Rules.pdf)
+   PARTY RATIOS (Both Standard 2-Party Mode & XL Communist 3-Party Mode)
    ============================================================================ */
-const XL_RATIOS = {
+// Standard Secret Hitler ratios (+ scaled 11-20p) when Communists are OFF
+const STANDARD_RATIOS = {
+  5:  { lib: 3, fas: 1 },
+  6:  { lib: 4, fas: 1 },
+  7:  { lib: 4, fas: 2 },
+  8:  { lib: 5, fas: 2 },
+  9:  { lib: 5, fas: 3 },
+  10: { lib: 6, fas: 3 },
+  11: { lib: 6, fas: 4 },
+  12: { lib: 7, fas: 4 },
+  13: { lib: 7, fas: 5 },
+  14: { lib: 8, fas: 5 },
+  15: { lib: 8, fas: 6 },
+  16: { lib: 9, fas: 6 },
+  17: { lib: 9, fas: 7 },
+  18: { lib: 10, fas: 7 },
+  19: { lib: 10, fas: 8 },
+  20: { lib: 11, fas: 8 }
+};
+
+// XL Communist Expansion ratios from Secret Hitler XL Rules.pdf (6-20p)
+const XL_COM_RATIOS = {
   5:  { lib: 3, fas: 1, com: 0 },
   6:  { lib: 3, fas: 1, com: 1 },
   7:  { lib: 4, fas: 1, com: 1 },
@@ -1424,11 +1452,52 @@ const XL_RATIOS = {
   20: { lib: 9, fas: 5, com: 5 }
 };
 
+function computeRoleBreakdown(playerCount, opts) {
+  const n = Math.max(5, Math.min(20, playerCount));
+  let lib = 0, fas = 0, com = 0, cap = 0, ana = 0, mon = 0;
+
+  if (opts.communists && n >= 6) {
+    const base = XL_COM_RATIOS[n];
+    lib = base.lib;
+    fas = base.fas;
+    com = base.com;
+
+    if (opts.capitalist && com > 0 && lib > 1) {
+      lib--;
+      cap = 1;
+    }
+    if (opts.anarchist && com > 1) {
+      com--;
+      ana = 1;
+    }
+    if (opts.monarchist && fas > 1) {
+      fas--;
+      mon = 1;
+    }
+  } else {
+    const base = STANDARD_RATIOS[n];
+    lib = base.lib;
+    fas = base.fas;
+    com = 0;
+
+    if (opts.anarchist && lib > 1) {
+      lib--;
+      ana = 1;
+    }
+    if (opts.monarchist && fas > 1) {
+      fas--;
+      mon = 1;
+    }
+  }
+
+  return { lib, fas, com, cap, ana, mon };
+}
+
 const POLICY_META = {
   Liberal:       { label: 'Liberal Article',       cls: 'Liberal',   css: 'card-liberal',   slotCss: 'art-liberal',   desc: 'Advances Liberal peace & democracy.' },
   Fascist:       { label: 'Fascist Article',       cls: 'Fascist',   css: 'card-fascist',   slotCss: 'art-fascist',   desc: 'Advances Fascist authoritarian control.' },
   Communist:     { label: 'Communist Article',     cls: 'Communist', css: 'card-communist', slotCss: 'art-communist', desc: 'Advances the Communist revolution.' },
-  Anarchist:     { label: 'Anarchist Article',     cls: 'Anarchist', css: 'card-anarchist', slotCss: 'art-anarchist', desc: 'Grassroots disruption: blocks power or triggers chaos.' },
+  Anarchist:     { label: 'Anarchist Article',     cls: 'Anarchist', css: 'card-anarchist', slotCss: 'art-anarchist', desc: 'Grassroots disruption: blocks power or triggers top-deck chaos.' },
   AntiFascist:   { label: 'Anti-Fascist Article',  cls: 'Communist', css: 'card-communist', slotCss: 'art-communist art-anti', desc: 'Placed on Communist track; removes 1 Fascist policy.' },
   AntiCommunist: { label: 'Anti-Communist Article',cls: 'Fascist',   css: 'card-fascist',   slotCss: 'art-fascist art-anti',   desc: 'Placed on Fascist track; removes 1 Communist policy.' },
   Article48:     { label: 'Article 48 Decree',     cls: 'Emergency', css: 'card-emergency', slotCss: '', desc: 'Emergency Power: President executes an Article 48 directive.' },
@@ -1438,7 +1507,7 @@ const POLICY_META = {
 /* ============================================================================
    PERSISTENCE ENGINE (localStorage Auto-Save & Seamless Page Refresh Recovery)
    ============================================================================ */
-const STORAGE_KEY = 'shxl_session_v2';
+const STORAGE_KEY = 'shxl_session_v3';
 
 function getOrCreatePersistentClientId() {
   try {
@@ -1460,14 +1529,14 @@ let isRoomHost = true;
 let roomCode = '';
 let peer = null;
 let hostConn = null;
-let guestConns = {}; // peerId -> DataConnection
-let bcChannel = null; // Same-browser multi-tab fallback bridge
+let guestConns = {};
+let bcChannel = null;
 let activePassSeatId = null;
 let secretRevealed = false;
 
 let lobbyPlayers = [];
-let gameState = null; // Authoritative on host; null on remote guests
-let viewState = null; // Sanitized view snapshot for rendering
+let gameState = null;
+let viewState = null;
 
 function persistSession() {
   try {
@@ -1487,15 +1556,11 @@ function persistSession() {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
     const badge = document.getElementById('saveBadge');
     if (badge) badge.classList.remove('hidden');
-  } catch (e) {
-    // Ignore storage quota errors in restricted frames
-  }
+  } catch (e) {}
 }
 
 function wipeSavedSession() {
-  try {
-    localStorage.removeItem(STORAGE_KEY);
-  } catch (e) {}
+  try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
   if (peer) { try { peer.destroy(); } catch (e) {} peer = null; }
   if (bcChannel) { try { bcChannel.close(); } catch (e) {} bcChannel = null; }
   guestConns = {};
@@ -1522,9 +1587,7 @@ function wipeSavedSession() {
 
 function restoreSavedSession() {
   let raw = null;
-  try {
-    raw = localStorage.getItem(STORAGE_KEY);
-  } catch (e) {}
+  try { raw = localStorage.getItem(STORAGE_KEY); } catch (e) {}
   if (!raw) return false;
 
   try {
@@ -1539,20 +1602,14 @@ function restoreSavedSession() {
     gameState = data.gameState || null;
     viewState = data.viewState || null;
 
-    if (data.nickname) {
-      document.getElementById('nicknameInput').value = data.nickname;
-    }
-    if (data.options) {
-      applyLobbyOptionsFromHost(data.options, true);
-    }
+    if (data.nickname) document.getElementById('nicknameInput').value = data.nickname;
+    if (data.options) applyLobbyOptionsFromHost(data.options, true);
 
-    // Update mode tabs & visibility
     document.querySelectorAll('.mode-tab').forEach(t => t.classList.toggle('active', t.dataset.mode === playMode));
     document.getElementById('p2pControls').style.display = playMode === 'p2p' ? 'block' : 'none';
     document.getElementById('localControls').style.display = playMode === 'p2p' ? 'none' : 'block';
     document.getElementById('saveBadge').classList.remove('hidden');
 
-    // If P2P room was active, re-establish PeerJS & BroadcastChannel seamlessly
     if (playMode === 'p2p' && roomCode) {
       document.getElementById('p2pUnconnected').style.display = 'none';
       document.getElementById('p2pConnected').style.display = 'block';
@@ -1571,7 +1628,6 @@ function restoreSavedSession() {
 
     renderLobby();
 
-    // If an active game was saved, jump straight back onto the table!
     if (isRoomHost && gameState) {
       broadcastSanitizedStates();
       scheduleBotTick();
@@ -1580,7 +1636,6 @@ function restoreSavedSession() {
       receiveSanitizedSnapshot(viewState, true);
       return true;
     }
-
     return true;
   } catch (e) {
     return false;
@@ -1602,6 +1657,12 @@ function getLobbyOptions() {
     emergency: document.getElementById('optEmergency').checked,
     libSix: document.getElementById('optLibSix').checked
   };
+}
+
+function updateDependentToggleUI(comOn) {
+  document.getElementById('fastComRow').classList.toggle('disabled-card', !comOn);
+  document.getElementById('capRow').classList.toggle('disabled-card', !comOn);
+  document.getElementById('antiRow').classList.toggle('disabled-card', !comOn);
 }
 
 function setNetStatus(state, text) {
@@ -1648,7 +1709,6 @@ function setPlayMode(mode) {
   }
 }
 
-/* Multi-CDN PeerJS Loader */
 function loadPeerJS() {
   if (window.Peer) return Promise.resolve(window.Peer);
   const cdns = [
@@ -1936,7 +1996,7 @@ function handleGuestJoin(clientId, name, conn) {
 
 function syncLobbyConfig() {
   const opts = getLobbyOptions();
-  document.getElementById('fastComRow').style.opacity = opts.communists ? '1' : '0.45';
+  updateDependentToggleUI(opts.communists);
   renderRatioPreview();
   persistSession();
   if (!isRoomHost) return;
@@ -1956,7 +2016,7 @@ function applyLobbyOptionsFromHost(opts, skipRender = false) {
   document.getElementById('optAntiPolicies').checked = !!opts.antiPolicies;
   document.getElementById('optEmergency').checked = !!opts.emergency;
   document.getElementById('optLibSix').checked = !!opts.libSix;
-  document.getElementById('fastComRow').style.opacity = opts.communists ? '1' : '0.45';
+  updateDependentToggleUI(!!opts.communists);
   if (!skipRender) renderRatioPreview();
 }
 
@@ -2043,18 +2103,7 @@ function renderLobby() {
 function renderRatioPreview() {
   const n = Math.max(5, Math.min(20, lobbyPlayers.length || 8));
   const opts = getLobbyOptions();
-  const base = XL_RATIOS[n];
-  let lib = base.lib;
-  let fas = base.fas;
-  let com = opts.communists ? (base.com || 1) : 0;
-  let cap = 0, ana = 0, mon = 0;
-
-  if (opts.capitalist && com > 0 && lib > 1) { lib--; cap = 1; }
-  if (opts.anarchist) {
-    if (com > 1) { com--; ana = 1; }
-    else if (com === 0 && lib > 1) { lib--; ana = 1; }
-  }
-  if (opts.monarchist && fas > 1) { fas--; mon = 1; }
+  const { lib, fas, com, cap, ana, mon } = computeRoleBreakdown(n, opts);
 
   const pills = [
     `<span class="pill-stat" style="color:var(--lib-bright);">Liberals: ${lib}</span>`,
@@ -2062,14 +2111,14 @@ function renderRatioPreview() {
   ];
   if (com > 0) pills.push(`<span class="pill-stat" style="color:var(--com-gold);">Communists: ${com}</span>`);
   if (cap > 0) pills.push(`<span class="pill-stat" style="color:var(--cap-bright);">Capitalist: 1</span>`);
-  if (ana > 0) pills.push(`<span class="pill-stat" style="color:var(--ana-bright);">Anarchist: 1</span>`);
+  if (ana > 0) pills.push(`<span class="pill-stat" style="color:var(--ana-bright);">Anarchist: 1 (${com > 0 ? 'Com-Team' : 'Chaos Solo'})</span>`);
   if (mon > 0) pills.push(`<span class="pill-stat" style="color:var(--mon-bright);">Monarchist: 1</span>`);
 
   document.getElementById('ratioPreview').innerHTML = pills.join('');
 }
 
 /* ============================================================================
-   GAME ENGINE: SETUP & DECK CONSTRUCTION (Secret Hitler XL Rules)
+   GAME ENGINE: SETUP & DECK CONSTRUCTION (Both With & Without Communists)
    ============================================================================ */
 function shuffle(arr) {
   const a = arr.slice();
@@ -2087,29 +2136,20 @@ function hostStartGame() {
     alert('Secret Hitler XL requires 5 to 20 players.');
     return;
   }
+
   const opts = getLobbyOptions();
-  const base = XL_RATIOS[n];
+  const useCommunists = opts.communists && n >= 6;
+  const { lib, fas, com, cap, ana, mon } = computeRoleBreakdown(n, opts);
 
-  let libCount = base.lib;
-  let fasCount = base.fas;
-  let comCount = opts.communists ? (base.com || 1) : 0;
-  let hasCap = false, hasAna = false, hasMon = false;
-
-  if (opts.capitalist && comCount > 0 && libCount > 1) { libCount--; hasCap = true; }
-  if (opts.anarchist) {
-    if (comCount > 1) { comCount--; hasAna = true; }
-    else if (comCount === 0 && libCount > 1) { libCount--; hasAna = true; }
-  }
-  if (opts.monarchist && fasCount > 1) { fasCount--; hasMon = true; }
-
+  // Build Exact Role Pool matching player count n
   const rolePool = [];
-  for (let i = 0; i < libCount; i++) rolePool.push({ role: 'Liberal', party: 'Liberal' });
-  for (let i = 0; i < fasCount; i++) rolePool.push({ role: 'Fascist', party: 'Fascist' });
+  for (let i = 0; i < lib; i++) rolePool.push({ role: 'Liberal', party: 'Liberal' });
+  for (let i = 0; i < fas; i++) rolePool.push({ role: 'Fascist', party: 'Fascist' });
   rolePool.push({ role: 'Hitler', party: 'Fascist' });
-  for (let i = 0; i < comCount; i++) rolePool.push({ role: 'Communist', party: 'Communist', origCom: true });
-  if (hasCap) rolePool.push({ role: 'Capitalist', party: 'Liberal' });
-  if (hasAna) rolePool.push({ role: 'Anarchist', party: opts.communists ? 'Communist' : 'Liberal' });
-  if (hasMon) rolePool.push({ role: 'Monarchist', party: 'Fascist' });
+  for (let i = 0; i < com; i++) rolePool.push({ role: 'Communist', party: 'Communist', origCom: true });
+  if (cap > 0) rolePool.push({ role: 'Capitalist', party: 'Liberal' });
+  if (ana > 0) rolePool.push({ role: 'Anarchist', party: useCommunists ? 'Communist' : 'Anarchist' });
+  if (mon > 0) rolePool.push({ role: 'Monarchist', party: 'Fascist' });
 
   const assigned = shuffle(rolePool);
   const players = lobbyPlayers.map((lp, idx) => ({
@@ -2124,8 +2164,9 @@ function hostStartGame() {
     vote: null
   }));
 
+  // Build Policy Deck per XL Rules
   let deck = [];
-  if (opts.communists) {
+  if (useCommunists) {
     if (opts.fastTracks) {
       deck.push(...Array(10).fill('Fascist'), ...Array(4).fill('Liberal'), ...Array(6).fill('Communist'));
     } else if (n === 8) {
@@ -2133,7 +2174,8 @@ function hostStartGame() {
     } else {
       deck.push(...Array(10).fill('Fascist'), ...Array(5).fill('Liberal'), ...Array(8).fill('Communist'));
     }
-    if (opts.anarchist && hasAna) {
+    // Anarchist WITH Communists: Replace 2 Communist policies with 2 Anarchist policies
+    if (opts.anarchist && ana > 0) {
       let replaced = 0;
       deck = deck.map(c => (c === 'Communist' && replaced < 2) ? (replaced++, 'Anarchist') : c);
     }
@@ -2144,15 +2186,17 @@ function hostStartGame() {
       if (idxF !== -1) deck[idxF] = 'AntiCommunist';
     }
   } else {
+    // Classic 2-Party Deck (11 Fascist, 6 Liberal) + 3 Anarchist Policies if enabled
     deck.push(...Array(11).fill('Fascist'), ...Array(6).fill('Liberal'));
-    if (opts.anarchist && hasAna) {
+    if (opts.anarchist && ana > 0) {
       deck.push('Anarchist', 'Anarchist', 'Anarchist');
     }
   }
 
+  // Emergency Powers Deck Additions
   if (opts.emergency) {
     let epCount = 0;
-    if (opts.communists) {
+    if (useCommunists) {
       epCount = Math.max(0, (n - 13) * 2);
       if (epCount === 0 && n >= 10) epCount = 2;
     } else {
@@ -2165,9 +2209,9 @@ function hostStartGame() {
     }
   }
 
-  const libMax = (opts.communists && opts.fastTracks) ? 3 : (opts.libSix ? 6 : 5);
+  const libMax = (useCommunists && opts.fastTracks) ? 3 : (opts.libSix ? 6 : 5);
   let comSlots = [];
-  if (opts.communists) {
+  if (useCommunists) {
     if (opts.fastTracks) comSlots = ['Confession', 'Radicalisation', 'Win'];
     else if (n <= 8) comSlots = ['Bugging', 'Radicalisation', 'FiveYearPlan', 'Congress', 'Win'];
     else if (n <= 10) comSlots = ['Bugging', 'Radicalisation', 'FiveYearPlan', 'Congress', 'Confession', 'Win'];
@@ -2179,8 +2223,21 @@ function hostStartGame() {
   else if (n <= 8) fasSlots = ['None', 'Investigate', 'SpecialElection', 'Execution', 'ExecutionVeto', 'Win'];
   else fasSlots = ['Investigate', 'Investigate', 'SpecialElection', 'Execution', 'ExecutionVeto', 'Win'];
 
+  const effectiveOpts = { ...opts, communists: useCommunists };
+  const introNotes = [`Assembly convened with ${n} delegates.`];
+  if (useCommunists) {
+    introNotes.push(n >= 11 ? 'Communists recognize each other.' : 'Communists begin isolated (<11 players).');
+  } else {
+    introNotes.push('Standard 2-Party Mode (Communists disabled).');
+  }
+  if (ana > 0) {
+    introNotes.push(useCommunists
+      ? 'Anarchist infiltrates Communist cells (2 Anarchist policies replace Communist ones).'
+      : 'Anarchist active with 3 wild Anarchist policies in the deck!');
+  }
+
   gameState = {
-    options: opts,
+    options: effectiveOpts,
     players,
     deck: shuffle(deck),
     discard: [],
@@ -2203,7 +2260,7 @@ function hostStartGame() {
     vetoRequested: false,
     winner: null,
     winReason: '',
-    logs: [{ cls: 'sys', text: `Assembly convened with ${n} delegates. ${opts.communists ? (n >= 11 ? 'Communists recognize each other.' : 'Communists begin isolated (<11 players).') : ''}` }]
+    logs: [{ cls: 'sys', text: introNotes.join(' ') }]
   };
 
   if (playMode === 'pass') {
@@ -2258,6 +2315,8 @@ function buildSanitizedSnapshotFor(viewerId) {
   const chan = gs.chancellorIdx !== null ? gs.players[gs.chancellorIdx] : null;
   const revealVotes = gs.phase !== 'VOTE';
 
+  const anarchistInDeck = gs.deck.filter(c => c === 'Anarchist').length + gs.discard.filter(c => c === 'Anarchist').length;
+
   return {
     viewerId: me ? me.id : null,
     options: gs.options,
@@ -2273,6 +2332,7 @@ function buildSanitizedSnapshotFor(viewerId) {
     })),
     drawCount: gs.deck.length,
     discardCount: gs.discard.length,
+    anarchistCirculating: anarchistInDeck,
     liberalTrack: gs.liberalTrack,
     liberalMax: gs.liberalMax,
     fascistTrack: gs.fascistTrack,
@@ -2498,6 +2558,7 @@ function enactPolicyCard(card, isChaos) {
   const pres = gs.players[gs.presidentIdx];
   const chan = gs.chancellorIdx !== null ? gs.players[gs.chancellorIdx] : null;
 
+  // Emergency Power Cards (Removed from game when enacted)
   if (card === 'Article48' || card === 'EnablingAct') {
     const actor = card === 'Article48' ? pres : (chan || pres);
     const directives = ['Propaganda', 'PolicyPeek', 'Impeachment', 'MarkedForExecution', 'Execution'];
@@ -2516,18 +2577,28 @@ function enactPolicyCard(card, isChaos) {
     return;
   }
 
+  // ANARCHIST MODE A: Anarchist WITHOUT Communists
+  // Rule: "The Anarchist wins if an Anarchist policy is enacted as a result of the election tracker.
+  // Whenever an anarchist policy is enacted shuffle a new anarchist policy into the draw deck and
+  // move the election tracker to the end, and thus enact the policy at the top of the draw pile."
   if (card === 'Anarchist' && !gs.options.communists) {
-    addLog(`ANARCHIST ARTICLE enacted! Shuffling +1 Anarchist policy into deck and triggering immediate top-deck chaos!`, 'sys');
-    gs.deck = shuffle([...gs.deck, 'Anarchist']);
     if (isChaos) {
-      endGame('Anarchist', 'An Anarchist policy was enacted via Election Tracker chaos!');
+      endGame('Anarchist', 'An Anarchist policy was enacted as a result of the Election Tracker (Chaos)!');
       return;
     }
-    const top = drawFromDeck(1)[0];
-    enactPolicyCard(top, true);
+    gs.deck = shuffle([...gs.deck, 'Anarchist']);
+    gs.electionTracker = 3;
+    addLog(`Ⓐ ANARCHIST ARTICLE enacted! Shuffled +1 new Anarchist policy into the draw deck and pushed Election Tracker to CHAOS!`, 'ana');
+    const topCard = drawFromDeck(1)[0];
+    gs.electionTracker = 0;
+    gs.prevPresId = null;
+    gs.prevChanId = null;
+    addLog(`Ⓐ CHAOS TOP-DECK DRAW reveals: ${POLICY_META[topCard]?.label || topCard}!`, 'ana');
+    enactPolicyCard(topCard, true);
     return;
   }
 
+  // Liberal Policy
   if (card === 'Liberal') {
     gs.liberalTrack.push('Liberal');
     addLog(`LIBERAL POLICY enacted (${gs.liberalTrack.length}/${gs.liberalMax}).`, 'lib');
@@ -2539,6 +2610,7 @@ function enactPolicyCard(card, isChaos) {
     return;
   }
 
+  // Fascist or Anti-Communist Policy
   if (card === 'Fascist' || card === 'AntiCommunist') {
     const slotIdx = gs.fascistTrack.length;
     gs.fascistTrack.push(card);
@@ -2589,11 +2661,12 @@ function enactPolicyCard(card, isChaos) {
     return;
   }
 
+  // Communist, Anarchist (Mode B: WITH Communists), or Anti-Fascist Policy
   if (card === 'Communist' || card === 'Anarchist' || card === 'AntiFascist') {
     const slotIdx = gs.communistTrack.length;
     gs.communistTrack.push(card);
     const maxCom = gs.communistSlots.length;
-    addLog(`${POLICY_META[card].label.toUpperCase()} enacted (${gs.communistTrack.length}/${maxCom}).`, 'com');
+    addLog(`${POLICY_META[card].label.toUpperCase()} enacted (${gs.communistTrack.length}/${maxCom}).`, card === 'Anarchist' ? 'ana' : 'com');
 
     if (card === 'AntiFascist' && gs.fascistTrack.length > 0) {
       const removed = gs.fascistTrack.pop();
@@ -2605,6 +2678,7 @@ function enactPolicyCard(card, isChaos) {
       return;
     }
 
+    // Per XL Rules: Anarchist policy placed on Communist track blocks that slot's Communist power
     const power = (!isChaos && card !== 'Anarchist') ? gs.communistSlots[slotIdx] : 'None';
     if (power && power !== 'None' && power !== 'Win') {
       gs.phase = 'EXEC_POWER';
@@ -2616,7 +2690,10 @@ function enactPolicyCard(card, isChaos) {
       };
       addLog(`Communist Power activated: ${power}.`, 'com');
     } else {
-      if (card === 'Anarchist') addLog(`Anarchist sabotage: Communist power on this slot is blocked!`, 'sys');
+      if (card === 'Anarchist') {
+        const blockedPwr = gs.communistSlots[slotIdx];
+        addLog(`Ⓐ Grassroots Anarchist disruption: Communist power (${blockedPwr || 'None'}) on slot ${slotIdx + 1} is blocked!`, 'ana');
+      }
       advancePresidency();
     }
   }
@@ -2785,22 +2862,33 @@ function endGame(primaryWinner, reason) {
   const monPlayer = gs.players.find(p => p.role === 'Monarchist');
 
   const comWon = primaryWinner.includes('Communist') && primaryWinner !== 'Liberals & Communists';
-  const anaWon = primaryWinner === 'Anarchist' ||
-    (anaPlayer && gs.options.communists && comWon && gs.communistTrack.filter(c => c === 'Anarchist').length >= 2) ||
-    (anaPlayer && reason.includes('Hitler') && reason.includes('assassinated'));
+  const hitlerAssassinated = reason.includes('Hitler') && reason.includes('assassinated');
+  const anaPoliciesOnComTrack = gs.communistTrack.filter(c => c === 'Anarchist').length;
 
-  if (anaPlayer && anaWon && primaryWinner !== 'Anarchist') {
-    extras.push(`Anarchist (${anaPlayer.name}) also fulfills their win condition!`);
+  const anaWon = primaryWinner === 'Anarchist' ||
+    (anaPlayer && gs.options.communists && comWon && anaPoliciesOnComTrack >= 2) ||
+    (anaPlayer && gs.options.communists && hitlerAssassinated);
+
+  if (anaPlayer) {
+    if (anaWon && primaryWinner !== 'Anarchist') {
+      extras.push(`Ⓐ Anarchist (${anaPlayer.name}) ALSO WINS (${hitlerAssassinated ? 'Hitler assassinated' : `${anaPoliciesOnComTrack} Anarchist policies on Communist track`})!`);
+    } else if (!anaWon) {
+      extras.push(`Ⓐ Anarchist (${anaPlayer.name}) did not fulfill their win condition.`);
+    }
   }
-  if (capPlayer && !comWon && !anaWon) {
-    extras.push(`Capitalist (${capPlayer.name}) wins alongside ${primaryWinner} (Communists & Anarchists defeated)!`);
+  if (capPlayer) {
+    if (!comWon && !anaWon) {
+      extras.push(`💲 Capitalist (${capPlayer.name}) ALSO WINS alongside ${primaryWinner} (Communists & Anarchists defeated)!`);
+    } else {
+      extras.push(`💲 Capitalist (${capPlayer.name}) loses because Communists/Anarchists succeeded.`);
+    }
   }
   if (monPlayer && primaryWinner === 'Fascists') {
     const hitlerElectedAfter3 = reason.includes('Hitler') && reason.includes('elected Chancellor');
     if (!hitlerElectedAfter3) {
-      extras.push(`Monarchist (${monPlayer.name}) wins with the Fascists (Hitler never became Chancellor after 3 Fascist policies)!`);
+      extras.push(`👑 Monarchist (${monPlayer.name}) ALSO WINS with the Fascists (Hitler never became Chancellor after 3 Fascist policies)!`);
     } else {
-      extras.push(`Monarchist (${monPlayer.name}) loses because Hitler seized power as Chancellor!`);
+      extras.push(`👑 Monarchist (${monPlayer.name}) loses because Hitler seized power as Chancellor!`);
     }
   }
 
@@ -2841,7 +2929,7 @@ function runBotStep() {
   else if (gs.phase === 'LEG_PRES' && pres.isBot) {
     let discardIdx = 0;
     gs.legHand.forEach((c, i) => {
-      if (pres.party === 'Liberal' && c === 'Fascist') discardIdx = i;
+      if (pres.party === 'Liberal' && (c === 'Fascist' || c === 'Anarchist')) discardIdx = i;
       if (pres.party === 'Fascist' && c === 'Liberal') discardIdx = i;
       if (pres.party === 'Communist' && c === 'Fascist') discardIdx = i;
     });
@@ -2854,9 +2942,10 @@ function runBotStep() {
     }
     let enactIdx = 0;
     gs.legHand.forEach((c, i) => {
-      if (chan.party === 'Liberal' && c === 'Liberal') enactIdx = i;
-      if (chan.party === 'Fascist' && (c === 'Fascist' || c === 'AntiCommunist')) enactIdx = i;
-      if (chan.party === 'Communist' && (c === 'Communist' || c === 'AntiFascist')) enactIdx = i;
+      if (chan.role === 'Anarchist' && c === 'Anarchist') enactIdx = i;
+      else if (chan.party === 'Liberal' && c === 'Liberal') enactIdx = i;
+      else if (chan.party === 'Fascist' && (c === 'Fascist' || c === 'AntiCommunist')) enactIdx = i;
+      else if (chan.party === 'Communist' && (c === 'Communist' || c === 'AntiFascist' || c === 'Anarchist')) enactIdx = i;
     });
     processClientAction(chan.id, { type: 'CHAN_ENACT', index: enactIdx });
   }
@@ -2892,6 +2981,7 @@ function toggleSecretDossier() {
   secretRevealed = !secretRevealed;
   document.getElementById('secretDossier').classList.toggle('blurred', !secretRevealed);
   document.getElementById('toggleSecretBtn').textContent = secretRevealed ? '🙈 Hide Role' : '👁️ Reveal Role';
+  renderGameTable();
 }
 
 function switchPassSeat(seatId) {
@@ -2925,7 +3015,9 @@ function renderGameTable() {
     const knownTeam = vs.players.filter(p => p.id !== me.id && p.revealedRole);
     document.getElementById('myAlliesLabel').textContent = knownTeam.length
       ? 'Known Allies: ' + knownTeam.map(a => `${a.name} (${a.revealedRole})`).join(', ')
-      : 'You start with no known allies.';
+      : (me.revealedRole === 'Anarchist' && !vs.options.communists
+          ? 'Solo Chaos: Win when Election Chaos enacts an Anarchist policy!'
+          : 'You start with no known allies.');
   }
 
   const libSlots = document.getElementById('liberalSlots');
@@ -2987,6 +3079,15 @@ function renderGameTable() {
   }
   document.getElementById('drawCount').textContent = vs.drawCount;
   document.getElementById('discardCount').textContent = vs.discardCount;
+
+  const anaPill = document.getElementById('anarchistDeckPill');
+  if (vs.options.anarchist && !vs.options.communists) {
+    anaPill.style.display = 'inline-block';
+    document.getElementById('anarchistDeckCount').textContent = vs.anarchistCirculating;
+  } else {
+    anaPill.style.display = 'none';
+  }
+
   document.getElementById('vetoBadge').style.display = vs.fascistTrack.length >= 5 ? 'inline' : 'none';
 
   renderPhaseControls(vs, me);
@@ -3235,7 +3336,6 @@ window.addEventListener('DOMContentLoaded', () => {
   const inviteRoom = params.get('room');
 
   if (inviteRoom) {
-    // Joining via shared link overrides any stale saved room
     setPlayMode('p2p');
     document.getElementById('joinCodeInput').value = inviteRoom.toUpperCase();
     renderRatioPreview();
